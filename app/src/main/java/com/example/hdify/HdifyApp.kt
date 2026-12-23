@@ -58,6 +58,7 @@ class HdifyApp : Application() {
                     val targetLocales = when (lang) {
                         "in" -> LocaleListCompat.forLanguageTags("in")
                         "en" -> LocaleListCompat.forLanguageTags("en")
+                        "zh" -> LocaleListCompat.forLanguageTags("zh-CN")
                         else -> LocaleListCompat.getEmptyLocaleList()
                     }
                     AppCompatDelegate.setApplicationLocales(targetLocales)

@@ -88,6 +88,7 @@ class SettingsFragment : Fragment() {
                 when (checkedId) {
                     R.id.btn_lang_id -> viewModel.setLanguage("in")
                     R.id.btn_lang_en -> viewModel.setLanguage("en")
+                    R.id.btn_lang_zh -> viewModel.setLanguage("zh")
                     else -> viewModel.setLanguage("system")
                 }
             }
@@ -121,6 +122,7 @@ class SettingsFragment : Fragment() {
                         val targetId = when (lang) {
                             "in" -> R.id.btn_lang_id
                             "en" -> R.id.btn_lang_en
+                            "zh" -> R.id.btn_lang_zh
                             else -> R.id.btn_lang_system
                         }
                         if (binding.toggleLanguage.checkedButtonId != targetId) {

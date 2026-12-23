@@ -211,7 +211,7 @@ class HistoryFragment : Fragment() {
             }
             startActivity(Intent.createChooser(intent, getString(R.string.action_open_file)))
         } catch (e: Exception) {
-            Toast.makeText(requireContext(), e.message ?: "Cannot open file", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), e.message ?: getString(R.string.toast_cannot_open_file), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -227,7 +227,7 @@ class HistoryFragment : Fragment() {
             }
             startActivity(Intent.createChooser(shareIntent, getString(R.string.action_share_file)))
         } catch (e: Exception) {
-            Toast.makeText(requireContext(), e.message ?: "Cannot share file", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), e.message ?: getString(R.string.toast_cannot_share_file), Toast.LENGTH_SHORT).show()
         }
     }
 

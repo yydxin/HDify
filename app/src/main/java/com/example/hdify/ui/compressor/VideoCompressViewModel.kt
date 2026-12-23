@@ -298,7 +298,7 @@ class VideoCompressViewModel @Inject constructor(
                 context = context,
                 progress = current.percent,
                 title = if (isPausedNow) context.getString(R.string.notif_paused_title) else context.getString(R.string.notif_compress_title),
-                message = if (isPausedNow) "Proses dijeda" else "Frame ${current.currentFrame}/${current.totalFrames}",
+                message = if (isPausedNow) context.getString(R.string.process_paused) else "Frame ${current.currentFrame}/${current.totalFrames}",
                 mediaType = "COMPRESS",
                 isPaused = isPausedNow
             )

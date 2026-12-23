@@ -3,6 +3,7 @@ package com.example.hdify.ui.benchmark
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.hdify.R
 import com.example.hdify.domain.model.BenchmarkResult
 import com.example.hdify.engine.NativeBridge
 import com.example.hdify.logging.HdLogger
@@ -63,7 +64,7 @@ class BenchmarkViewModel @Inject constructor(
                 }
             }
 
-            _statusText.value = "Benchmark selesai"
+            _statusText.value = context.getString(R.string.benchmark_completed)
             _isRunning.value = false
         }
     }

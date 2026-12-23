@@ -86,7 +86,7 @@ object StartupCrashDetector {
         return if (hasAbnormalExit) {
             CrashIncident(
                 hasIncident = true,
-                title = "Aplikasi Berhenti Tak Terduga",
+                title = context.getString(com.example.hdify.R.string.crash_unexpected_title),
                 description = reasonDescription,
                 latestCrashFile = latestCrash,
                 exitReasonDetail = exitDetail,

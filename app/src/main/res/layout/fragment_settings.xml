@@ -373,6 +373,18 @@
                     android:maxLines="1"
                     android:ellipsize="end"
                     android:text="@string/lang_english" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_lang_zh"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:text="@string/lang_chinese" />
 
             </com.google.android.material.button.MaterialButtonToggleGroup>
 

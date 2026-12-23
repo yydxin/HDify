@@ -203,7 +203,7 @@ class UpscaleForegroundService : Service() {
                 val notification = buildOngoingNotification(
                     context = this,
                     title = getString(R.string.notif_paused_title),
-                    message = "Proses sedang dijeda",
+                    message = getString(R.string.notif_paused_message),
                     progress = 0,
                     mediaType = directMediaType,
                     isPaused = true
@@ -226,7 +226,7 @@ class UpscaleForegroundService : Service() {
                 val notification = buildOngoingNotification(
                     context = this,
                     title = resumeTitle,
-                    message = "Melanjutkan proses...",
+                    message = getString(R.string.notif_resuming_message),
                     progress = 0,
                     mediaType = directMediaType,
                     isPaused = false
@@ -246,7 +246,7 @@ class UpscaleForegroundService : Service() {
                 val notification = buildOngoingNotification(
                     context = this,
                     title = getString(R.string.app_name),
-                    message = "Menjalankan antrian pemrosesan di latar belakang...",
+                    message = getString(R.string.notif_queue_background_message),
                     progress = 0,
                     mediaType = "IMAGE",
                     isPaused = false

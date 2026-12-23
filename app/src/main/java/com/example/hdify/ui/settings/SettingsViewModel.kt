@@ -87,6 +87,7 @@ class SettingsViewModel @Inject constructor(
         val appLocales = when (lang) {
             "in" -> LocaleListCompat.forLanguageTags("in")
             "en" -> LocaleListCompat.forLanguageTags("en")
+            "zh" -> LocaleListCompat.forLanguageTags("zh-CN")
             else -> LocaleListCompat.getEmptyLocaleList()
         }
         AppCompatDelegate.setApplicationLocales(appLocales)

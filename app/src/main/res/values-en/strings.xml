@@ -63,6 +63,7 @@
     <string name="lang_system">System</string>
     <string name="lang_indonesian">Indonesian</string>
     <string name="lang_english">English</string>
+    <string name="lang_chinese">中文</string>
     <string name="setting_theme">Theme Mode</string>
     <string name="theme_system">Follow System</string>
     <string name="theme_light">Light</string>
@@ -558,4 +559,14 @@
     <string name="btn_view_release">View on GitHub</string>
     <string name="btn_later">Later</string>
     <string name="btn_check_update">Check for Updates</string>
+    <string name="poster_preview">Poster Preview</string>
+    <string name="notif_paused_message">Processing is paused</string>
+    <string name="notif_resuming_message">Resuming processing...</string>
+    <string name="notif_queue_background_message">Running the processing queue in the background...</string>
+    <string name="crash_unexpected_title">App Stopped Unexpectedly</string>
+    <string name="benchmark_completed">Benchmark completed</string>
+    <string name="process_paused">Process paused</string>
+    <string name="toast_cannot_open_file">Cannot open file</string>
+    <string name="toast_cannot_share_file">Cannot share file</string>
+    <string name="active_engine_format">Engine: %1$s • %2$s</string>
 </resources>

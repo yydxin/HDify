@@ -273,7 +273,21 @@
             alert_enter_url: 'Silakan masukkan tautan media terlebih dahulu.',
             alert_analyze_failed: 'Gagal menganalisis tautan: ',
             alert_download_failed: 'Unduhan gagal: ',
-            alert_bench_failed: 'Uji benchmark gagal: '
+            alert_bench_failed: 'Uji benchmark gagal: ',
+            alert_update_browser_unavailable: "Fitur pembaruan tidak tersedia dalam mode browser.",
+            update_last_checked: "Terakhir dicek: Hari ini pukul {time}",
+            alert_update_check_failed: "Gagal memeriksa pembaruan: {error}",
+            alert_update_latest: "Aplikasi Anda sudah menggunakan versi terbaru (v{version})!",
+            alert_update_check_error: "Terjadi kesalahan saat memeriksa update.",
+            update_notes_fallback: "Pembaruan performa dan perbaikan bug.",
+            status_preparing_pipeline: "Menyiapkan pipeline pemrosesan...",
+            status_creating_preview: "Membuat Pratinjau...",
+            status_processing_video: "Memproses Video...",
+            status_preparing_encoder: "Menyiapkan encoder kompresi...",
+            status_compressing_video: "Mengompres Video...",
+            preview_video_unavailable: "Pratinjau langsung tidak dapat dimuat di browser. File tetap dapat langsung diunduh secara utuh.",
+            preview_audio_unavailable: "Pratinjau audio tidak dapat diputar di browser. File tetap dapat langsung diunduh.",
+            preview_image_failed: "Gagal memuat gambar. File tetap dapat langsung diunduh.",
         },
         en: {
             app_title: 'HDify • Ultra HD Engine (Desktop)',
@@ -537,7 +551,279 @@
             alert_enter_url: 'Please enter a media link first.',
             alert_analyze_failed: 'Failed to analyze link: ',
             alert_download_failed: 'Download failed: ',
-            alert_bench_failed: 'Benchmark test failed: '
+            alert_bench_failed: 'Benchmark test failed: ',
+            alert_update_browser_unavailable: "Update feature not available in browser mode.",
+            update_last_checked: "Last checked: Today at {time}",
+            alert_update_check_failed: "Failed to check for updates: {error}",
+            alert_update_latest: "You are already using the latest version (v{version})!",
+            alert_update_check_error: "Error checking for updates.",
+            update_notes_fallback: "Performance improvements and bug fixes.",
+            status_preparing_pipeline: "Preparing processing pipeline...",
+            status_creating_preview: "Creating preview...",
+            status_processing_video: "Processing video...",
+            status_preparing_encoder: "Preparing compression encoder...",
+            status_compressing_video: "Compressing video...",
+            preview_video_unavailable: "Live preview cannot be loaded in the browser. The file can still be downloaded in full.",
+            preview_audio_unavailable: "Audio preview cannot be played in the browser. The file can still be downloaded.",
+            preview_image_failed: "Failed to load image. The file can still be downloaded.",
+        },
+        zh: {
+            app_title: "HDify • 超高清引擎（桌面版）",
+            app_subtitle: "单色 • Material You",
+            nav_home: "首页",
+            nav_image: "AI 图片放大",
+            nav_video: "AI 视频放大",
+            nav_bgremover: "背景去除",
+            nav_compressor: "视频压缩",
+            nav_downloader: "媒体下载",
+            nav_hardware: "硬件与基准测试",
+            nav_queue: "任务队列",
+            nav_settings: "设置",
+            sidebar_collapse: "收起侧边栏 (Ctrl+B)",
+            sidebar_expand: "展开侧边栏 (Ctrl+B)",
+            sidebar_resize_hint: "拖动调整侧边栏宽度（双击重置）",
+            title_minimize: "最小化",
+            title_maximize: "最大化",
+            title_close: "关闭",
+            title_zoom_in: "放大",
+            title_zoom_out: "缩小",
+            title_zoom_reset: "重置缩放 (100%)",
+            btn_undo: "↶ 撤销",
+            title_undo: "撤销上一步",
+            btn_redo: "↷ 重做",
+            title_redo: "重做下一步",
+            btn_reset: "重置",
+            color_transparent: "透明",
+            color_white: "白色",
+            color_red: "红色（证件照）",
+            color_blue: "蓝色（证件照）",
+            color_black: "黑色",
+            color_custom: "选择自定义颜色",
+            custom_color_title: "自定义调色板",
+            color_swatches_title: "证件照与影棚背景色",
+            btn_apply_color: "应用",
+            btn_eyedropper_title: "从屏幕 / 照片取色",
+            bg_workspace_title: "工作区画布",
+            home_hero_badge: "◆ Material You • 桌面版",
+            home_title: "媒体增强中心",
+            home_desc: "高速本地 AI 处理，借助 Vulkan GPU 加速处理照片、视频、背景去除和媒体下载。",
+            home_card_image_title: "AI 图片放大",
+            home_card_image_desc: "使用 Real-CUGAN 和 Real-ESRGAN 模型，将照片和动漫图片放大至 4 倍超高清，无像素化。",
+            home_badge_image: "Real-CUGAN 与 ESRGAN • 最高 4 倍",
+            home_card_video_title: "AI 视频放大",
+            home_card_video_desc: "使用 FFmpeg 硬件编码器和 Vulkan GPU 实现流畅的视频补帧。",
+            home_badge_video: "RIFE 补帧 • 硬件 HEVC",
+            home_card_bg_title: "背景去除",
+            home_card_bg_desc: "AI 分割自动抠图，配备精细画笔，可更换正式背景。",
+            home_badge_bg: "AI 自动分割 • 精细抠图",
+            home_card_compress_title: "视频压缩",
+            home_card_compress_desc: "大幅减小视频文件体积，同时保持原始分辨率和帧率，便于社交平台流畅上传。",
+            home_badge_compress: "智能码率 • 原始分辨率",
+            home_card_downloader_title: "媒体下载",
+            home_card_downloader_desc: "从 TikTok、YouTube、SoundCloud、Instagram、X 和抖音无水印下载视频和音频。",
+            home_badge_downloader: "多平台 • 原画质",
+            image_page_desc: "使用本地 Vulkan NCNN 神经网络将图片放大至 4 倍超高清。",
+            image_dropzone_title: "选择或拖放照片到此处",
+            image_dropzone_hint: "支持 JPG、PNG、WEBP 和 BMP 文件",
+            image_source_title: "原始照片",
+            compare_title: "AI 放大结果",
+            compare_before: "处理前",
+            compare_after: "处理后 (AI)",
+            compare_hint: "拖动滑块对比 • 滚动鼠标或双击缩放并平移查看细节",
+            btn_zoom_fit: "适应窗口",
+            options_title: "模型与增强配置",
+            options_desc: "选择针对图片内容类型优化的引擎。",
+            opt_scale_label: "分辨率倍率",
+            opt_custom_res_title: "自定义目标分辨率",
+            opt_custom_res_desc: "手动指定自定义宽度 x 高度分辨率。",
+            custom_width_label: "宽度 (px)",
+            custom_height_label: "高度 (px)",
+            opt_content_type_label: "内容类型与引擎",
+            type_illustration: "插画 / 2D (Real-CUGAN)",
+            type_photo: "真实照片 / 通用 (Real-ESRGAN)",
+            opt_preset_label: "性能预设",
+            perf_fast: "快速",
+            perf_balanced: "均衡",
+            perf_quality: "质量优先",
+            opt_variant_label: "Real-CUGAN 模型版本",
+            variant_se: "标准 (se)",
+            variant_pro: "高质量 (pro)",
+            opt_esrgan_model_label: "Real-ESRGAN 模型选择",
+            esrgan_x4plus: "x4plus（高质量照片）",
+            esrgan_x4plus_anime: "x4plus-anime（动漫高清）",
+            esrgan_animevideov3: "animevideov3（快速动画）",
+            video_model_label: "AI 视频超分辨率模型",
+            video_model_animev3: "animevideov3（快速视频 / 推荐）",
+            video_model_x4plus: "x4plus（写实照片与视频）",
+            video_model_x4plus_anime: "x4plus-anime（动漫高清）",
+            opt_denoise_label: "降噪",
+            denoise_default: "保守 (-1)",
+            denoise_none: "不降噪 (0)",
+            btn_preview_crop: "裁剪预览",
+            btn_start_upscale: "开始放大",
+            crop_processing: "正在处理裁剪...",
+            status_processing: "处理中...",
+            status_preparing_ai: "正在准备 AI 模型...",
+            status_processing_tile: "正在处理分块 {current}/{total} ({percent}%)",
+            btn_cancel: "取消",
+            btn_open_folder: "打开输出文件夹",
+            video_page_desc: "使用 FFmpeg 硬件与 Vulkan 编码器，实现流畅的视频补帧与超分辨率。",
+            video_dropzone_title: "选择或拖放视频到此处",
+            video_dropzone_hint: "支持 MP4、MKV、MOV 和 WEBM",
+            video_info_title: "源视频信息",
+            btn_change_video: "更换视频",
+            video_scale_label: "分辨率倍数",
+            video_codec_label: "目标视频编码器",
+            video_bitrate_quality_label: "码率质量",
+            rife_title: "帧率插帧 (RIFE)",
+            rife_desc: "处理顺序：先补帧，再放大分辨率",
+            rife_multiplier_label: "帧率倍数",
+            rife_uhd_title: "UHD 模式（分辨率 >= 2K）",
+            rife_uhd_desc: "针对高分辨率优化光流计算。",
+            btn_preview_video: "3s 预览",
+            btn_start_video_upscale: "开始放大",
+            video_processing: "正在处理视频...",
+            bgremover_desc: "自动去除背景，用精细画笔修整边缘，并替换证件照背景色。",
+            bg_dropzone_title: "选择或拖放主体照片",
+            bg_dropzone_hint: "支持人像、产品或证件照",
+            bg_auto_seg_btn: "自动抠图 (AI)",
+            bg_manual_tools_title: "手动修整工具",
+            tool_autocut: "自动选色",
+            tool_erase: "擦除",
+            tool_restore: "恢复",
+            tool_pan: "平移与缩放",
+            brush_size_label: "画笔大小",
+            tolerance_label: "颜色容差",
+            magic_contiguous_title: "仅连通像素",
+            magic_contiguous_desc: "点击背景颜色，去除相邻的匹配区域。",
+            bg_color_label: "背景颜色选项",
+            bg_canvas_hint: "滚动鼠标或双击缩放 • 使用平移与缩放工具查看细节",
+            bg_handoff_title: "继续使用 AI 放大",
+            bg_handoff_desc: "将抠图主体分辨率提升至 4K",
+            btn_change_photo: "更换照片",
+            btn_save_photo: "保存照片",
+            btn_save_gallery: "保存到相册",
+            compressor_desc: "以自适应码率优化视频大小，不牺牲原始清晰度或分辨率。",
+            compress_dropzone_title: "选择要压缩的视频",
+            compress_dropzone_hint: "支持 MP4、MKV、MOV 和 WEBM",
+            compress_mode_title: "选择压缩模式",
+            mode_max_quality_title: "最高画质（约压缩 30%）",
+            mode_max_quality_desc: "原分辨率与帧率 • 最佳画质",
+            mode_balanced_title: "均衡（约压缩 50%）",
+            mode_balanced_desc: "原分辨率与帧率 • 体积大幅减小",
+            mode_saver_title: "节省空间（约压缩 70%）",
+            mode_saver_desc: "原分辨率与帧率 • 文件最小",
+            mode_custom_title: "自定义",
+            mode_custom_desc: "手动设置码率、分辨率和编码格式",
+            target_bitrate_label: "目标视频码率",
+            res_scale_label: "输出分辨率",
+            res_original: "原始",
+            compress_codec_label: "视频编码格式",
+            compress_hdr_title: "动态 HDR 视觉效果",
+            compress_hdr_desc: "提升动态对比度与暗部细节清晰度，且不造成色彩失真。",
+            compress_est_title: "压缩预估",
+            compress_est_note: "码率会自适应调整以符合现代社交媒体编码标准，确保上传后视频依然清晰。",
+            status_compressing: "正在压缩视频...",
+            btn_start_compress: "开始压缩视频",
+            unit_est: "预估",
+            unit_from: "/",
+            unit_savings: "节省",
+            downloader_desc: "从 TikTok、YouTube、SoundCloud、Instagram、X 和抖音下载无水印高清视频、清晰的 MP3 音频和轮播图集。",
+            downloader_placeholder: "在此处粘贴媒体链接...",
+            dl_clip_detected: "剪贴板中检测到链接：",
+            btn_paste: "粘贴",
+            btn_analyze: "解析链接",
+            btn_analyzing: "解析中...",
+            dl_features_title: "下载器功能",
+            feat_insta_title: "Instagram 轮播图集",
+            feat_insta_desc: "下载轮播帖子中的所有照片和视频。",
+            feat_sc_title: "SoundCloud 高清",
+            feat_sc_desc: "直接从源站下载最佳音质的 MP3 音频。",
+            feat_prev_title: "内置预览",
+            feat_prev_desc: "下载前播放视频或试听音频。",
+            feat_verif_title: "完整性校验",
+            feat_verif_desc: "确保下载后的文件完整、无损坏。",
+            feat_ai_title: "转交 AI 放大",
+            feat_ai_desc: "将下载内容直接发送到 AI 放大进行增强。",
+            downloader_media_title: "媒体标题",
+            downloader_choose_quality: "选择下载质量",
+            downloader_preview_title: "媒体预览",
+            btn_preview_media: "预览媒体",
+            status_downloading: "正在下载...",
+            btn_download_file: "下载文件",
+            btn_open_file: "打开文件",
+            btn_dl_send_upscale: "在 AI 放大中增强",
+            btn_dl_send_compress: "在视频压缩中压缩",
+            hardware_desc: "图形加速详情、Vulkan 计算设备及 GPU 处理性能。",
+            sys_spec_title: "系统与 GPU 规格",
+            hw_gpu: "GPU / 图形加速器",
+            hw_cpu: "处理器 (CPU)",
+            hw_ram: "系统内存 (RAM)",
+            hw_os: "操作系统",
+            benchmark_title: "Vulkan 计算基准测试",
+            benchmark_subtitle: "运行 AI 推理图块测试，测量 GPU 计算速度。",
+            btn_run_benchmark: "运行 GPU 基准测试",
+            btn_running_bench: "正在运行计算基准测试...",
+            bench_ms_tile: "每图块速度",
+            bench_1080p: "预计 1080p 照片",
+            bench_fps: "720p 视频性能",
+            bench_passed: "✓ 已通过 Vulkan 加速测试",
+            unit_seconds: "秒",
+            queue_desc: "处理历史与任务队列列表。",
+            btn_clear_history: "清除历史",
+            queue_empty: "队列中暂无任务。",
+            btn_open_file_item: "打开文件",
+            status_success: "成功",
+            status_completed: "已完成",
+            status_downloaded: "已下载",
+            status_failed: "失败",
+            settings_desc: "管理语言偏好、主题和输出目录。",
+            settings_lang_title: "语言",
+            settings_lang_desc: "选择用户界面语言。",
+            settings_folder_title: "输出存储文件夹",
+            settings_folder_desc: "处理后照片和视频的默认位置。",
+            settings_models_title: "AI 模型管理器 (Vulkan NCNN)",
+            settings_models_desc: "本地神经网络与 GPU 加速引擎状态。",
+            settings_update_title: "应用更新",
+            settings_update_desc: "直接从 GitHub Releases 检查新版本。",
+            btn_check_update: "检查更新",
+            update_status_latest: "已是最新版本",
+            update_status_available: "有可用更新！",
+            update_modal_title: "有新更新可用！",
+            update_notes_label: "发布说明（更新日志）：",
+            btn_update_later: "稍后",
+            btn_view_github: "在 GitHub 上查看",
+            btn_download_update: "下载更新",
+            model_ready: "✓ 已就绪 / 已启用",
+            model_missing: "未安装",
+            btn_change_folder: "更改",
+            section_developer: "开发者与信息",
+            settings_dev_title: "由 Yuuka 开发",
+            settings_dev_desc: "@yuukaonlyone_ • 点击访问 TikTok 个人主页",
+            alert_crop_failed: "生成裁剪预览失败：",
+            alert_upscale_failed: "放大图片失败：",
+            alert_video_meta_failed: "读取视频元数据失败：",
+            alert_video_upscale_failed: "视频放大失败：",
+            alert_compress_read_failed: "读取视频文件失败：",
+            alert_compress_failed: "视频压缩失败：",
+            alert_enter_url: "请先输入媒体链接。",
+            alert_analyze_failed: "分析链接失败：",
+            alert_download_failed: "下载失败：",
+            alert_bench_failed: "基准测试失败：",
+            alert_update_browser_unavailable: "浏览器模式下无法使用更新功能。",
+            update_last_checked: "上次检查：今天 {time}",
+            alert_update_check_failed: "检查更新失败：{error}",
+            alert_update_latest: "您已在使用最新版本（v{version}）！",
+            alert_update_check_error: "检查更新时出错。",
+            update_notes_fallback: "性能改进与问题修复。",
+            status_preparing_pipeline: "正在准备处理流水线…",
+            status_creating_preview: "正在生成预览…",
+            status_processing_video: "正在处理视频…",
+            status_preparing_encoder: "正在准备压缩编码器…",
+            status_compressing_video: "正在压缩视频…",
+            preview_video_unavailable: "浏览器中无法加载实时预览，文件仍可完整下载。",
+            preview_audio_unavailable: "浏览器中无法播放音频预览，文件仍可下载。",
+            preview_image_failed: "图片加载失败，文件仍可下载。"
         }
     };
 
@@ -575,10 +861,12 @@
 
         const btnId = document.getElementById('btn-lang-id');
         const btnEn = document.getElementById('btn-lang-en');
+        const btnZh = document.getElementById('btn-lang-zh');
         if (btnId && btnEn) {
             btnId.classList.toggle('active', lang === 'id');
             btnEn.classList.toggle('active', lang === 'en');
         }
+        if (btnZh) btnZh.classList.toggle('active', lang === 'zh');
 
         document.querySelectorAll('#btn-group-settings-lang .btn-group-item').forEach(btn => {
             btn.classList.toggle('active', btn.dataset.lang === lang);
@@ -587,7 +875,7 @@
         // Update collapsed language button & nav item tooltips
         const btnCollapsedLang = document.getElementById('btn-collapsed-lang');
         if (btnCollapsedLang) {
-            btnCollapsedLang.textContent = lang.toUpperCase();
+            btnCollapsedLang.textContent = lang === 'zh' ? '中文' : lang.toUpperCase();
         }
 
         document.querySelectorAll('.nav-item').forEach(item => {
@@ -655,6 +943,7 @@
         // Language buttons
         document.getElementById('btn-lang-id')?.addEventListener('click', () => setLanguage('id'));
         document.getElementById('btn-lang-en')?.addEventListener('click', () => setLanguage('en'));
+        document.getElementById('btn-lang-zh')?.addEventListener('click', () => setLanguage('zh'));
         document.querySelectorAll('#btn-group-settings-lang .btn-group-item').forEach(btn => {
             btn.addEventListener('click', () => setLanguage(btn.dataset.lang));
         });
@@ -739,7 +1028,7 @@
 
         // Collapsed Lang Button
         btnCollapsedLang?.addEventListener('click', () => {
-            const nextLang = currentLang === 'id' ? 'en' : 'id';
+            const nextLang = currentLang === 'id' ? 'en' : (currentLang === 'en' ? 'zh' : 'id');
             setLanguage(nextLang);
         });
 
@@ -911,7 +1200,7 @@
 
             try {
                 if (!window.hdifyApi || typeof window.hdifyApi.checkUpdate !== 'function') {
-                    if (manual) alert(currentLang === 'id' ? 'Fitur pembaruan tidak tersedia dalam mode browser.' : 'Update feature not available in browser mode.');
+                    if (manual) alert(i18n[currentLang].alert_update_browser_unavailable);
                     return;
                 }
 
@@ -919,16 +1208,12 @@
                 const now = new Date();
                 const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
                 if (lblLastCheck) {
-                    lblLastCheck.textContent = currentLang === 'id'
-                        ? `Terakhir dicek: Hari ini pukul ${timeStr}`
-                        : `Last checked: Today at ${timeStr}`;
+                    lblLastCheck.textContent = i18n[currentLang].update_last_checked.replace('{time}', timeStr);
                 }
 
                 if (!res || !res.success) {
                     if (manual) {
-                        alert(currentLang === 'id'
-                            ? `Gagal memeriksa pembaruan: ${res?.error || 'Koneksi terputus'}`
-                            : `Failed to check for updates: ${res?.error || 'Connection failed'}`);
+                        alert(i18n[currentLang].alert_update_check_failed.replace('{error}', res?.error || ''));
                     }
                     return;
                 }
@@ -960,17 +1245,13 @@
                         badgeStatus.innerHTML = `v${res.currentVersion} • <span>${i18n[currentLang].update_status_latest || 'Terbaru'}</span>`;
                     }
                     if (manual) {
-                        alert(currentLang === 'id'
-                            ? `Aplikasi Anda sudah menggunakan versi terbaru (v${res.currentVersion})!`
-                            : `You are already using the latest version (v${res.currentVersion})!`);
+                        alert(i18n[currentLang].alert_update_latest.replace('{version}', res.currentVersion));
                     }
                 }
             } catch (err) {
                 console.warn('Update check failed:', err);
                 if (manual) {
-                    alert(currentLang === 'id'
-                        ? 'Terjadi kesalahan saat memeriksa update.'
-                        : 'Error checking for updates.');
+                    alert(i18n[currentLang].alert_update_check_error);
                 }
             } finally {
                 if (btnCheck && manual) {
@@ -993,7 +1274,7 @@
                 verTag.textContent = `Versi v${data.currentVersion} ➔ ${data.releaseTag}`;
             }
             if (notesBox) {
-                notesBox.textContent = data.releaseNotes || (currentLang === 'id' ? 'Pembaruan performa dan perbaikan bug.' : 'Performance improvements and bug fixes.');
+                notesBox.textContent = data.releaseNotes || i18n[currentLang].update_notes_fallback;
             }
 
             if (btnDownload) {
@@ -1992,7 +2273,7 @@
             }
             if (progressPct) progressPct.textContent = '0%';
             if (progressStatus) progressStatus.textContent = i18n[currentLang].status_processing || 'Memproses video...';
-            if (progressDetails) progressDetails.textContent = 'Menyiapkan pipeline pemrosesan...';
+            if (progressDetails) progressDetails.textContent = i18n[currentLang].status_preparing_pipeline;
             if (progressActions) {
                 progressActions.innerHTML = `<button class="btn btn-secondary" id="btn-cancel-video-upscale">${i18n[currentLang].btn_cancel || 'Batalkan'}</button>`;
             }
@@ -2060,7 +2341,7 @@
             if (!selectedVideoFile) return;
             btnStart.disabled = true;
             btnPreview.disabled = true;
-            btnStart.innerHTML = `<span style="display:inline-block; width:14px; height:14px; border:2px solid #fff; border-top-color:transparent; border-radius:50%; animation:spin 0.8s linear infinite; margin-right:8px; vertical-align:middle;"></span> ${isPreview ? 'Membuat Pratinjau...' : 'Memproses Video...'}`;
+            btnStart.innerHTML = `<span style="display:inline-block; width:14px; height:14px; border:2px solid #fff; border-top-color:transparent; border-radius:50%; animation:spin 0.8s linear infinite; margin-right:8px; vertical-align:middle;"></span> ${isPreview ? i18n[currentLang].status_creating_preview : i18n[currentLang].status_processing_video}`;
 
             resetVideoProgressCard();
             progressBox.style.display = 'block';
@@ -3341,7 +3622,7 @@
             }
             if (progressPct) progressPct.textContent = '0%';
             if (progressStatus) progressStatus.textContent = i18n[currentLang].status_compressing || 'Mengompres video...';
-            if (progressDetails) progressDetails.textContent = 'Menyiapkan encoder kompresi...';
+            if (progressDetails) progressDetails.textContent = i18n[currentLang].status_preparing_encoder;
             if (progressActions) {
                 progressActions.innerHTML = `<button class="btn btn-secondary" id="btn-cancel-compress">${i18n[currentLang].btn_cancel || 'Batalkan'}</button>`;
             }
@@ -3416,7 +3697,7 @@
         btnStart.addEventListener('click', async () => {
             if (!selectedCompressVideo) return;
             btnStart.disabled = true;
-            btnStart.innerHTML = `<span style="display:inline-block; width:14px; height:14px; border:2px solid #fff; border-top-color:transparent; border-radius:50%; animation:spin 0.8s linear infinite; margin-right:8px; vertical-align:middle;"></span> Mengompres Video...`;
+            btnStart.innerHTML = `<span style="display:inline-block; width:14px; height:14px; border:2px solid #fff; border-top-color:transparent; border-radius:50%; animation:spin 0.8s linear infinite; margin-right:8px; vertical-align:middle;"></span> ${i18n[currentLang].status_compressing_video}`;
 
             resetCompressProgressCard();
             progressBox.style.display = 'block';
@@ -3764,7 +4045,7 @@
                             videoPreview.src = selectedDownloadOption.url;
                             videoPreview.load();
                         } else if (previewError) {
-                            previewError.textContent = 'Pratinjau langsung tidak dapat dimuat di browser. File tetap dapat langsung diunduh secara utuh.';
+                            previewError.textContent = i18n[currentLang].preview_video_unavailable;
                             previewError.style.display = 'block';
                         }
                     };
@@ -3782,7 +4063,7 @@
                             audioPreview.src = selectedDownloadOption.url;
                             audioPreview.load();
                         } else if (previewError) {
-                            previewError.textContent = 'Pratinjau audio tidak dapat diputar di browser. File tetap dapat langsung diunduh.';
+                            previewError.textContent = i18n[currentLang].preview_audio_unavailable;
                             previewError.style.display = 'block';
                         }
                     };
@@ -3799,7 +4080,7 @@
                         if (imagePreview.src !== selectedDownloadOption.url) {
                             imagePreview.src = selectedDownloadOption.url;
                         } else if (previewError) {
-                            previewError.textContent = 'Gagal memuat gambar. File tetap dapat langsung diunduh.';
+                            previewError.textContent = i18n[currentLang].preview_image_failed;
                             previewError.style.display = 'block';
                         }
                     };

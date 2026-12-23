@@ -63,6 +63,7 @@
     <string name="lang_system">Sistem</string>
     <string name="lang_indonesian">Indonesia</string>
     <string name="lang_english">English</string>
+    <string name="lang_chinese">中文</string>
     <string name="setting_theme">Tema Tampilan</string>
     <string name="theme_system">Ikuti Sistem</string>
     <string name="theme_light">Terang</string>
@@ -558,4 +559,14 @@
     <string name="btn_view_release">Buka GitHub</string>
     <string name="btn_later">Nanti Saja</string>
     <string name="btn_check_update">Periksa Pembaruan</string>
+    <string name="poster_preview">Pratinjau Poster</string>
+    <string name="notif_paused_message">Proses sedang dijeda</string>
+    <string name="notif_resuming_message">Melanjutkan proses...</string>
+    <string name="notif_queue_background_message">Menjalankan antrian pemrosesan di latar belakang...</string>
+    <string name="crash_unexpected_title">Aplikasi Berhenti Tak Terduga</string>
+    <string name="benchmark_completed">Benchmark selesai</string>
+    <string name="process_paused">Proses dijeda</string>
+    <string name="toast_cannot_open_file">Tidak dapat membuka file</string>
+    <string name="toast_cannot_share_file">Tidak dapat membagikan file</string>
+    <string name="active_engine_format">Engine: %1$s • %2$s</string>
 </resources>

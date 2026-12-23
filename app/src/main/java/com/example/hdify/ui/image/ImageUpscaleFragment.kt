@@ -335,7 +335,7 @@ class ImageUpscaleFragment : Fragment() {
     private fun updateActiveEngineInfo() {
         val eng = if (viewModel.engineType.value == EngineType.REAL_CUGAN) "Real-CUGAN" else "Real-ESRGAN"
         val mdl = viewModel.modelDir.value
-        binding.tvActiveEngineInfo.text = "Engine: $eng • $mdl"
+        binding.tvActiveEngineInfo.text = getString(R.string.active_engine_format, eng, mdl)
     }
 
     private fun updateModelAndDenoiseChipAvailability(modelDir: String, scale: Int) {
