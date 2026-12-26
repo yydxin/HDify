@@ -67,7 +67,10 @@ class ModelManager @Inject constructor(
 
     fun isRealEsrganSupported(modelName: String, scale: Int): Boolean {
         return when (modelName) {
-            "realesrgan-x4plus", "realesrgan-x4plus-anime" -> scale in listOf(2, 3, 4) // x4 native with downscale support
+            "realesrgan-x4plus", "realesrgan-x4plus-anime",
+            "realesr-general-x4v3", "realesr-general-wdn-x4v3",
+            "lsdir-compact-x4" -> scale in listOf(2, 3, 4) // x4 native with downscale support
+            "nomosuni-compact-x2" -> scale in listOf(2, 3, 4) // x2 native, higher scales via iterative pass
             "realesr-animevideov3-x2" -> scale == 2
             "realesr-animevideov3-x3" -> scale == 3
             "realesr-animevideov3-x4" -> scale == 4

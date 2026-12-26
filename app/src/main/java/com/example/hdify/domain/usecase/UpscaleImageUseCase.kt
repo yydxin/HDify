@@ -13,6 +13,8 @@ import com.example.hdify.data.database.JobEntity
 import com.example.hdify.data.preferences.UserPreferencesRepository
 import com.example.hdify.domain.model.EngineConfig
 import com.example.hdify.domain.model.EngineType
+import com.example.hdify.engine.PostProcess
+import com.example.hdify.engine.PostProcessParams
 import com.example.hdify.engine.ProgressCallback
 import com.example.hdify.engine.UpscaleEngineFactory
 import com.example.hdify.engine.UpscaleResult
@@ -44,7 +46,9 @@ data class UpscaleRequest(
     val quality: Int = 100,
     val customTargetWidth: Int = 0,
     val customTargetHeight: Int = 0,
-    val existingJobId: Long = 0L
+    val existingJobId: Long = 0L,
+    val hybridCpuGpu: Boolean = false,
+    val postProcess: PostProcessParams = PostProcessParams()
 )
 
 sealed class ImageUpscaleStatus {
@@ -160,7 +164,8 @@ class UpscaleImageUseCase @Inject constructor(
                 tileSize = request.tileSize,
                 useFp16 = request.useFp16,
                 gpuIndex = 0,
-                allowCpuFallback = allowCpuFallback
+                allowCpuFallback = allowCpuFallback,
+                hybridCpuGpu = request.hybridCpuGpu
             )
 
             val engineInfo = try {
@@ -227,8 +232,20 @@ class UpscaleImageUseCase @Inject constructor(
                         outBitmap
                     }
 
+                    // 6b. Optional post-processing (neutral params = no-op)
+                    val processedBitmap = if (request.postProcess.isNeutral) {
+                        finalBitmap
+                    } else {
+                        HdLogger.i(TAG, "[job=$jobId stage=POST] sharpen=${request.postProcess.sharpen} denoise=${request.postProcess.denoise} sat=${request.postProcess.saturation} contrast=${request.postProcess.contrast}")
+                        val pp = PostProcess.apply(finalBitmap, request.postProcess)
+                        if (pp !== finalBitmap) {
+                            try { finalBitmap.recycle() } catch (_: Throwable) {}
+                        }
+                        pp
+                    }
+
                     // 7. Save output
-                    val outUri = saveOutputBitmap(finalBitmap, request)
+                    val outUri = saveOutputBitmap(processedBitmap, request)
                     val totalDuration = System.currentTimeMillis() - startTime
 
                     // Copy EXIF metadata if applicable
@@ -252,8 +269,8 @@ class UpscaleImageUseCase @Inject constructor(
 
                     ImageUpscaleStatus.Success(
                         outputUri = outUri,
-                        width = finalBitmap.width,
-                        height = finalBitmap.height,
+                        width = processedBitmap.width,
+                        height = processedBitmap.height,
                         durationMs = totalDuration,
                         backend = engineInfo.backend,
                         deviceName = engineInfo.deviceName

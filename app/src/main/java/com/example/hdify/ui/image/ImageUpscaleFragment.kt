@@ -146,7 +146,9 @@ class ImageUpscaleFragment : Fragment() {
                 modelDir = viewModel.modelDir.value,
                 tileSize = viewModel.tileSize.value,
                 useFp16 = viewModel.useFp16.value,
-                useTta = viewModel.useTta.value
+                useTta = viewModel.useTta.value,
+                hybridCpuGpu = viewModel.hybridCpuGpu.value,
+                postProcess = viewModel.postProcess.value
             )
             val sheet = AdvancedSettingsBottomSheet.newInstance(currentData) { updated ->
                 viewModel.applyAdvancedSettings(updated)

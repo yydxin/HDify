@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import com.example.hdify.R
 import com.example.hdify.databinding.DialogAdvancedSettingsBinding
 import com.example.hdify.domain.model.EngineType
+import com.example.hdify.engine.PostProcessParams
 import com.example.hdify.util.applyLiquidBounce
 import com.example.hdify.util.setOnSingleClickListener
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
@@ -17,7 +18,9 @@ data class AdvancedSettingsData(
     val modelDir: String,
     val tileSize: Int,
     val useFp16: Boolean,
-    val useTta: Boolean
+    val useTta: Boolean,
+    val hybridCpuGpu: Boolean = false,
+    val postProcess: PostProcessParams = PostProcessParams()
 )
 
 class AdvancedSettingsBottomSheet : BottomSheetDialogFragment() {
@@ -88,6 +91,11 @@ class AdvancedSettingsBottomSheet : BottomSheetDialogFragment() {
         // 3. Switches
         binding.switchFp16.isChecked = currentData.useFp16
         binding.switchTta.isChecked = currentData.useTta
+        binding.switchHybrid.isChecked = currentData.hybridCpuGpu
+        binding.sliderPpSharpen.value = currentData.postProcess.sharpen * 100f
+        binding.sliderPpDenoise.value = currentData.postProcess.denoise * 100f
+        binding.sliderPpSaturation.value = currentData.postProcess.saturation * 100f
+        binding.sliderPpContrast.value = currentData.postProcess.contrast * 100f
 
         // 4. Save button
         binding.btnApplyAdvanced.setOnSingleClickListener {
@@ -106,7 +114,14 @@ class AdvancedSettingsBottomSheet : BottomSheetDialogFragment() {
                 modelDir = selectedModel,
                 tileSize = binding.sliderTileSize.value.toInt(),
                 useFp16 = binding.switchFp16.isChecked,
-                useTta = binding.switchTta.isChecked
+                useTta = binding.switchTta.isChecked,
+                hybridCpuGpu = binding.switchHybrid.isChecked,
+                postProcess = PostProcessParams(
+                    sharpen = binding.sliderPpSharpen.value / 100f,
+                    denoise = binding.sliderPpDenoise.value / 100f,
+                    saturation = binding.sliderPpSaturation.value / 100f,
+                    contrast = binding.sliderPpContrast.value / 100f
+                )
             )
             onApplyListener?.invoke(updated)
             dismiss()
@@ -131,9 +146,13 @@ class AdvancedSettingsBottomSheet : BottomSheetDialogFragment() {
             )
         } else {
             listOf(
-                "realesrgan-x4plus" to "x4plus (Foto Kualitas Tinggi)",
-                "realesrgan-x4plus-anime" to "x4plus-anime (Anime Kualitas Tinggi)",
-                "realesr-animevideov3-x4" to "animevideov3 (Video / Ringan)"
+                "realesrgan-x4plus" to getString(R.string.model_x4plus_label),
+                "realesrgan-x4plus-anime" to getString(R.string.model_x4plus_anime_label),
+                "realesr-animevideov3-x4" to getString(R.string.model_animevideov3_label),
+                "realesr-general-x4v3" to getString(R.string.model_general_x4v3_label),
+                "realesr-general-wdn-x4v3" to getString(R.string.model_general_wdn_x4v3_label),
+                "lsdir-compact-x4" to getString(R.string.model_lsdir_compact_label),
+                "nomosuni-compact-x2" to getString(R.string.model_nomosuni_compact_label)
             )
         }
 

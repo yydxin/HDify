@@ -30,7 +30,9 @@ class VideoPipelineProcessor(
     private val interpolationEngine: InterpolationEngine? = null,
     private val interpolationFactor: Int = 1,
     private val maxFps: Int = 120,
-    private val isPreview3s: Boolean = false
+    private val isPreview3s: Boolean = false,
+    private val dedupEnabled: Boolean = true,
+    private val sceneCutEnabled: Boolean = true
 ) {
     private val isCancelled = AtomicBoolean(false)
     private val isPaused = AtomicBoolean(false)
@@ -220,6 +222,12 @@ class VideoPipelineProcessor(
             val canvasOut = Canvas(outBitmap)
             val canvasPrev = prevBitmap?.let { Canvas(it) }
             val copyPaint = Paint()
+            // Dedup cache: last emitted original frame at output resolution.
+            val cachedOutBitmap = Bitmap.createBitmap(targetWidth, targetHeight, Bitmap.Config.ARGB_8888)
+            val canvasCachedOut = Canvas(cachedOutBitmap)
+            var dedupSkipped = 0
+            var sceneCutSkipped = 0
+            var blackBarsLogged = false
 
             var isFirstFrame = true
             var lastPtsUs = 0L
@@ -311,6 +319,14 @@ class VideoPipelineProcessor(
                                     processedFrames++
 
                                     canvasPrev?.drawBitmap(inBitmap, 0f, 0f, copyPaint)
+                                    canvasCachedOut.drawBitmap(outBitmap, 0f, 0f, copyPaint)
+                                    if (!blackBarsLogged) {
+                                        blackBarsLogged = true
+                                        val bars = FrameAnalysis.detectBlackBars(inBitmap)
+                                        if (bars.hasBars) {
+                                            HdLogger.i(TAG, "Black bars detected top=${bars.top} bottom=${bars.bottom} left=${bars.left} right=${bars.right}")
+                                        }
+                                    }
 
                                     val elapsedSec = ((System.currentTimeMillis() - startTime) / 1000.0).coerceAtLeast(0.001)
                                     val currentFps = processedFrames / elapsedSec
@@ -320,6 +336,11 @@ class VideoPipelineProcessor(
                                     onProgress(processedFrames, targetTotalFrames, percent, currentFps, etaSec)
                                 } else {
                                     // Interpolate intermediate frames between prevBitmap and inBitmap (FR-INT-01, FR-INT-03, FR-INT-04)
+                                    val relation = if (dedupEnabled || sceneCutEnabled) {
+                                        FrameAnalysis.analyze(prevBitmap!!, inBitmap)
+                                    } else null
+                                    val isDuplicate = dedupEnabled && relation?.isDuplicate == true
+                                    val isSceneCut = sceneCutEnabled && relation?.isSceneCut == true
                                     if (currentPtsUs > lastPtsUs) {
                                         val deltaPtsUs = currentPtsUs - lastPtsUs
                                         val stepDurationUs = deltaPtsUs.toDouble() / actualFactor.toDouble()
@@ -332,24 +353,38 @@ class VideoPipelineProcessor(
                                             val maxAllowedInterpPtsUs = currentPtsUs - 500L.coerceAtMost(deltaPtsUs / (actualFactor * 2))
                                             val interpPtsUs = rawInterpPtsUs.coerceIn(lastEmittedPtsUs + 1000L, maxAllowedInterpPtsUs)
 
-                                            val interpRes = interpolationEngine.interpolate(
-                                                prevBitmap!!,
-                                                inBitmap,
-                                                timestep,
-                                                interpBitmap!!,
-                                                checkSceneCut = true,
-                                                sceneCutThreshold = 0.55f
-                                            )
-                                            if (interpRes is com.example.hdify.engine.InterpolationResult.Canceled) {
-                                                isCancelled.set(true)
-                                                break
-                                            }
-                                            if (interpRes is com.example.hdify.engine.InterpolationResult.Error) {
-                                                throw RuntimeException("${interpRes.code}: ${interpRes.message}")
-                                            }
+                                            if (isDuplicate) {
+                                                // Near-duplicate: reuse cached output, skip interpolation + upscale.
+                                                dedupSkipped++
+                                                canvasOut.drawBitmap(cachedOutBitmap, 0f, 0f, copyPaint)
+                                            } else {
+                                                if (isSceneCut) {
+                                                    // Do not interpolate across a cut: copy nearest frame.
+                                                    sceneCutSkipped++
+                                                    Canvas(interpBitmap!!).drawBitmap(
+                                                        if (timestep < 0.5f) prevBitmap!! else inBitmap,
+                                                        0f, 0f, copyPaint
+                                                    )
+                                                } else {
+                                                    val interpRes = interpolationEngine.interpolate(
+                                                        prevBitmap!!,
+                                                        inBitmap,
+                                                        timestep,
+                                                        interpBitmap!!,
+                                                        checkSceneCut = sceneCutEnabled,
+                                                        sceneCutThreshold = 0.55f
+                                                    )
+                                                    if (interpRes is com.example.hdify.engine.InterpolationResult.Canceled) {
+                                                        isCancelled.set(true)
+                                                        break
+                                                    }
+                                                    if (interpRes is com.example.hdify.engine.InterpolationResult.Error) {
+                                                        throw RuntimeException("${interpRes.code}: ${interpRes.message}")
+                                                    }
+                                                }
 
-                                            // Upscale intermediate frame if upscale is requested
-                                            if (upscaleEngine != null && scale > 1) {
+                                                // Upscale intermediate frame if upscale is requested
+                                                if (upscaleEngine != null && scale > 1) {
                                                 val res = upscaleEngine.upscale(interpBitmap, outBitmap, null)
                                                 if (res is com.example.hdify.engine.UpscaleResult.Canceled) {
                                                     isCancelled.set(true)
@@ -358,8 +393,9 @@ class VideoPipelineProcessor(
                                                 if (res is com.example.hdify.engine.UpscaleResult.Error) {
                                                     throw RuntimeException("${res.code}: ${res.message}")
                                                 }
-                                            } else {
-                                                canvasOut.drawBitmap(interpBitmap, 0f, 0f, copyPaint)
+                                                } else {
+                                                    canvasOut.drawBitmap(interpBitmap, 0f, 0f, copyPaint)
+                                                }
                                             }
 
                                             if (isCancelled.get()) break
@@ -379,7 +415,9 @@ class VideoPipelineProcessor(
                                     if (isCancelled.get()) break
 
                                     // Render current original frame
-                                    if (upscaleEngine != null && scale > 1) {
+                                    if (isDuplicate) {
+                                        canvasOut.drawBitmap(cachedOutBitmap, 0f, 0f, copyPaint)
+                                    } else if (upscaleEngine != null && scale > 1) {
                                         val res = upscaleEngine.upscale(inBitmap, outBitmap, null)
                                         if (res is com.example.hdify.engine.UpscaleResult.Canceled) {
                                             isCancelled.set(true)
@@ -400,6 +438,9 @@ class VideoPipelineProcessor(
                                     processedFrames++
 
                                     Canvas(prevBitmap!!).drawBitmap(inBitmap, 0f, 0f, copyPaint)
+                                    if (!isDuplicate) {
+                                        canvasCachedOut.drawBitmap(outBitmap, 0f, 0f, copyPaint)
+                                    }
 
                                     val elapsedSec = ((System.currentTimeMillis() - startTime) / 1000.0).coerceAtLeast(0.001)
                                     val currentFps = processedFrames / elapsedSec

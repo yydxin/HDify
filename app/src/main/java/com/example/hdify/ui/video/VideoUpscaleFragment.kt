@@ -145,6 +145,37 @@ class VideoUpscaleFragment : Fragment() {
             viewModel.setUhdMode(isChecked)
         }
 
+        binding.toggleVideoModel.check(R.id.btn_vmodel_anime)
+        binding.toggleVideoModel.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (isChecked) {
+                when (checkedId) {
+                    R.id.btn_vmodel_anime -> viewModel.setVideoModel("realesr-animevideov3")
+                    R.id.btn_vmodel_general -> viewModel.setVideoModel("realesr-general-x4v3")
+                    R.id.btn_vmodel_lsdir -> viewModel.setVideoModel("lsdir-compact-x4")
+                    R.id.btn_vmodel_nomosuni -> viewModel.setVideoModel("nomosuni-compact-x2")
+                }
+            }
+        }
+
+        binding.toggleInterpEngine.check(R.id.btn_engine_rife46)
+        binding.toggleInterpEngine.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (isChecked) {
+                when (checkedId) {
+                    R.id.btn_engine_rife46 -> viewModel.setInterpEngine("rife46")
+                    R.id.btn_engine_rife413lite -> viewModel.setInterpEngine("rife413lite")
+                    R.id.btn_engine_alhframe -> viewModel.setInterpEngine("flow")
+                }
+            }
+        }
+
+        binding.switchInterpDedup.setOnCheckedChangeListener { _, isChecked ->
+            viewModel.setDedupEnabled(isChecked)
+        }
+
+        binding.switchInterpScene.setOnCheckedChangeListener { _, isChecked ->
+            viewModel.setSceneCutEnabled(isChecked)
+        }
+
         binding.toggleCodec.addOnButtonCheckedListener { _, checkedId, isChecked ->
             if (isChecked) {
                 when (checkedId) {

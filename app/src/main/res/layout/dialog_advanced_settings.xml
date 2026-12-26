@@ -228,6 +228,18 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent" />
 
+            <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switch_hybrid" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:minHeight="48dp" android:checked="false" android:text="@string/hybrid_cpu_gpu_title" app:layout_constraintTop_toBottomOf="@id/tv_tta_desc" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" />
+            <TextView android:id="@+id/tv_hybrid_desc" android:layout_width="0dp" android:layout_height="wrap_content" android:text="@string/hybrid_cpu_gpu_desc" android:textAppearance="?attr/textAppearanceBodySmall" android:textColor="?android:attr/textColorSecondary" app:layout_constraintTop_toBottomOf="@id/switch_hybrid" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" />
+            <TextView android:id="@+id/tv_postprocess_label" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="@string/postprocess_title" android:textAppearance="?attr/textAppearanceLabelLarge" android:textStyle="bold" app:layout_constraintTop_toBottomOf="@id/tv_hybrid_desc" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" />
+            <TextView android:id="@+id/tv_pp_sharpen" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/postprocess_sharpen" android:textAppearance="?attr/textAppearanceBodyMedium" app:layout_constraintTop_toBottomOf="@id/tv_postprocess_label" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" />
+            <com.google.android.material.slider.Slider android:id="@+id/slider_pp_sharpen" android:layout_width="0dp" android:layout_height="wrap_content" android:valueFrom="0" android:valueTo="100" android:stepSize="5" android:value="0" app:layout_constraintTop_toBottomOf="@id/tv_pp_sharpen" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" />
+            <TextView android:id="@+id/tv_pp_denoise" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/postprocess_denoise" android:textAppearance="?attr/textAppearanceBodyMedium" app:layout_constraintTop_toBottomOf="@id/slider_pp_sharpen" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" />
+            <com.google.android.material.slider.Slider android:id="@+id/slider_pp_denoise" android:layout_width="0dp" android:layout_height="wrap_content" android:valueFrom="0" android:valueTo="100" android:stepSize="5" android:value="0" app:layout_constraintTop_toBottomOf="@id/tv_pp_denoise" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" />
+            <TextView android:id="@+id/tv_pp_saturation" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/postprocess_saturation" android:textAppearance="?attr/textAppearanceBodyMedium" app:layout_constraintTop_toBottomOf="@id/slider_pp_denoise" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" />
+            <com.google.android.material.slider.Slider android:id="@+id/slider_pp_saturation" android:layout_width="0dp" android:layout_height="wrap_content" android:valueFrom="50" android:valueTo="150" android:stepSize="5" android:value="100" app:layout_constraintTop_toBottomOf="@id/tv_pp_saturation" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" />
+            <TextView android:id="@+id/tv_pp_contrast" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/postprocess_contrast" android:textAppearance="?attr/textAppearanceBodyMedium" app:layout_constraintTop_toBottomOf="@id/slider_pp_saturation" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" />
+            <com.google.android.material.slider.Slider android:id="@+id/slider_pp_contrast" android:layout_width="0dp" android:layout_height="wrap_content" android:valueFrom="50" android:valueTo="150" android:stepSize="5" android:value="100" app:layout_constraintTop_toBottomOf="@id/tv_pp_contrast" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" />
+
             <!-- Save Button -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_apply_advanced"
@@ -246,7 +258,7 @@
                 android:textColor="@color/btn_primary_text"
                 app:iconTint="@color/btn_primary_icon"
                 app:backgroundTint="@color/btn_primary_bg"
-                app:layout_constraintTop_toBottomOf="@id/tv_tta_desc"
+                app:layout_constraintTop_toBottomOf="@id/slider_pp_contrast"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent" />
 

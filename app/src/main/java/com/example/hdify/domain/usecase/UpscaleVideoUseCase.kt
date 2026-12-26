@@ -43,7 +43,11 @@ data class VideoUpscaleRequest(
     val rifeModelDir: String = "models/rife/rife-v4.6",
     val maxFps: Int = 120,
     val uhdMode: Boolean = false,
-    val existingJobId: Long = 0L
+    val existingJobId: Long = 0L,
+    // "rife" (model dir selects 4.6 / 4.13-lite) or "flow" (CPU optical flow)
+    val interpEngine: String = "rife",
+    val dedupEnabled: Boolean = true,
+    val sceneCutEnabled: Boolean = true
 )
 
 sealed class VideoUpscaleStatus {
@@ -121,7 +125,7 @@ class UpscaleVideoUseCase @Inject constructor(
                 }
                 if (request.interpolationFactor > 1) {
                     if (isNotEmpty()) append(" + ")
-                    append("RIFE (${request.rifeModelDir} x${request.interpolationFactor})")
+                    append(if (request.interpEngine == "flow") "ALH Frame CPU x${request.interpolationFactor}" else "RIFE (${request.rifeModelDir} x${request.interpolationFactor})")
                 }
                 if (isEmpty()) {
                     append("RIFE Frame Interpolation")
@@ -174,18 +178,31 @@ class UpscaleVideoUseCase @Inject constructor(
                 upscaleEngine = engine
             }
 
-            // 4. Init RIFE Interpolation Engine if interpolationFactor > 1
+            // 4. Init Interpolation Engine if interpolationFactor > 1
             if (request.interpolationFactor > 1) {
-                val rife = com.example.hdify.engine.RifeInterpolationEngine()
-                rife.init(
-                    assetManager = context.assets,
-                    modelDir = request.rifeModelDir,
-                    gpuIndex = 0,
-                    useFp16 = true,
-                    uhdMode = request.uhdMode,
-                    allowCpuFallback = allowCpu
-                )
-                interpolationEngine = rife
+                if (request.interpEngine == "flow") {
+                    val flow = com.example.hdify.engine.FlowInterpolationEngine(tier = 1)
+                    flow.init(
+                        assetManager = context.assets,
+                        modelDir = "",
+                        gpuIndex = 0,
+                        useFp16 = false,
+                        uhdMode = false,
+                        allowCpuFallback = true
+                    )
+                    interpolationEngine = flow
+                } else {
+                    val rife = com.example.hdify.engine.RifeInterpolationEngine()
+                    rife.init(
+                        assetManager = context.assets,
+                        modelDir = request.rifeModelDir,
+                        gpuIndex = 0,
+                        useFp16 = true,
+                        uhdMode = request.uhdMode,
+                        allowCpuFallback = allowCpu
+                    )
+                    interpolationEngine = rife
+                }
             }
 
             // 5. Temporary output file
@@ -203,7 +220,9 @@ class UpscaleVideoUseCase @Inject constructor(
                 interpolationEngine = interpolationEngine,
                 interpolationFactor = request.interpolationFactor,
                 maxFps = request.maxFps,
-                isPreview3s = request.isPreview3s
+                isPreview3s = request.isPreview3s,
+                dedupEnabled = request.dedupEnabled,
+                sceneCutEnabled = request.sceneCutEnabled
             )
             activeProcessor = processor
 

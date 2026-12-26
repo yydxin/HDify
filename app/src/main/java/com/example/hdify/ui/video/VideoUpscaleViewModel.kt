@@ -78,6 +78,19 @@ class VideoUpscaleViewModel @Inject constructor(
     private val _uhdMode = MutableStateFlow(false)
     val uhdMode: StateFlow<Boolean> = _uhdMode.asStateFlow()
 
+    private val _videoModel = MutableStateFlow("realesr-animevideov3")
+    val videoModel: StateFlow<String> = _videoModel.asStateFlow()
+
+    // "rife46" | "rife413lite" | "flow"
+    private val _interpEngine = MutableStateFlow("rife46")
+    val interpEngine: StateFlow<String> = _interpEngine.asStateFlow()
+
+    private val _dedupEnabled = MutableStateFlow(true)
+    val dedupEnabled: StateFlow<Boolean> = _dedupEnabled.asStateFlow()
+
+    private val _sceneCutEnabled = MutableStateFlow(true)
+    val sceneCutEnabled: StateFlow<Boolean> = _sceneCutEnabled.asStateFlow()
+
     private val _fpsWarning = MutableStateFlow<String?>(null)
     val fpsWarning: StateFlow<String?> = _fpsWarning.asStateFlow()
 
@@ -132,6 +145,22 @@ class VideoUpscaleViewModel @Inject constructor(
         _uhdMode.value = enabled
     }
 
+    fun setVideoModel(model: String) {
+        _videoModel.value = model
+    }
+
+    fun setInterpEngine(engine: String) {
+        _interpEngine.value = engine
+    }
+
+    fun setDedupEnabled(enabled: Boolean) {
+        _dedupEnabled.value = enabled
+    }
+
+    fun setSceneCutEnabled(enabled: Boolean) {
+        _sceneCutEnabled.value = enabled
+    }
+
     private fun validateSettings() {
         val meta = _metadata.value ?: return
         val targetW = meta.width * _scale.value
@@ -182,14 +211,27 @@ class VideoUpscaleViewModel @Inject constructor(
             sourceUri = uri,
             scale = _scale.value,
             engineType = EngineType.REAL_ESRGAN,
-            modelDir = if (_scale.value > 1) "realesr-animevideov3-x${_scale.value}" else "",
+            modelDir = if (_scale.value > 1) {
+                if (_videoModel.value == "realesr-animevideov3") {
+                    "realesr-animevideov3-x${_scale.value}"
+                } else {
+                    _videoModel.value
+                }
+            } else "",
             isHevc = _isHevc.value,
             qualityPercent = _qualityPercent.value,
             isPreview3s = isPreview3s,
             interpolationFactor = if (_interpolationEnabled.value) _interpolationFactor.value else 1,
-            rifeModelDir = "models/rife/rife-v4.6",
+            rifeModelDir = if (_interpEngine.value == "rife413lite") {
+                "models/rife/rife-v4.13-lite"
+            } else {
+                "models/rife/rife-v4.6"
+            },
             maxFps = 120,
-            uhdMode = _uhdMode.value
+            uhdMode = _uhdMode.value,
+            interpEngine = if (_interpEngine.value == "flow") "flow" else "rife",
+            dedupEnabled = _dedupEnabled.value,
+            sceneCutEnabled = _sceneCutEnabled.value
         )
 
         val scaleVal = _scale.value

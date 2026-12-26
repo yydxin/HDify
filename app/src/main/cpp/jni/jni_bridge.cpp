@@ -22,6 +22,7 @@
 #include "engines/realcugan/realcugan.h"
 #include "engines/realesrgan/realesrgan.h"
 #include "engines/rife/rife.h"
+#include "engines/flow/hdify_flow.h"
 
 namespace hdify {
 
@@ -343,6 +344,16 @@ Java_com_example_hdify_engine_NativeBridge_initEngine(
     std::string modelDirectory(modelDirStr ? modelDirStr : "models-se");
     if (modelDirStr) env->ReleaseStringUTFChars(modelDir, modelDirStr);
 
+    // Interim hybrid CPU+GPU switch transport (see RealEsrganEngine.nativeTileSize):
+    // for Real-ESRGAN only, a negative tileSize encodes hybrid=true and the real
+    // tile size is -(tileSize + 1). Replace with an explicit JNI parameter when
+    // NativeBridge.initEngine gains one.
+    bool hybridCpuGpu = false;
+    if (engineType == 1 && tileSize < 0) {
+        hybridCpuGpu = true;
+        tileSize = -tileSize - 1;
+    }
+
     ctx->scale = scale;
     ctx->canceled.store(false);
 
@@ -429,12 +440,14 @@ Java_com_example_hdify_engine_NativeBridge_initEngine(
         ctx->realesrgan->tilesize = ctx->tile_size;
         ctx->realesrgan->prepadding = 10;
         ctx->realesrgan->use_fp16 = ctx->fp16_active;
+        ctx->realesrgan->hybrid_cpu_gpu = hybridCpuGpu && actualGpuId >= 0;
         ctx->realesrgan->set_cancel_flag(&ctx->canceled);
 
         hdify::NativeLogger::getInstance().log(hdify::LogLevel::INFO, "Upscale", "",
-            "backend=%s device=%s fp16=%s tile=%d model=%s scale=%d",
+            "backend=%s device=%s fp16=%s tile=%d model=%s scale=%d hybrid=%s",
             ctx->backend.c_str(), ctx->device_name.c_str(),
-            ctx->fp16_active ? "true" : "false", ctx->tile_size, model_name.c_str(), scale);
+            ctx->fp16_active ? "true" : "false", ctx->tile_size, model_name.c_str(), scale,
+            ctx->realesrgan->hybrid_cpu_gpu ? "true" : "false");
 
         int load_res = ctx->realesrgan->load(mgr, param_path, bin_path);
         if (load_res != 0) {
@@ -1098,6 +1111,88 @@ Java_com_example_hdify_engine_NativeBridge_cancelRifeEngine(JNIEnv* /* env */, j
 JNIEXPORT void JNICALL
 Java_com_example_hdify_engine_NativeBridge_releaseRifeEngine(JNIEnv* /* env */, jobject /* this */, jlong handle) {
     hdify::EngineRegistry::getInstance().releaseRife(handle);
+}
+
+
+// ---- HDify Flow (CPU optical-flow interpolation, own implementation) ----
+JNIEXPORT jlong JNICALL
+Java_com_example_hdify_engine_NativeBridge_createFlowEngine(JNIEnv* /* env */, jobject /* this */, jint tier) {
+    HdifyFlowConfig cfg{tier, 0};
+    HdifyFlowContext* ctx = hdify_flow_create(&cfg);
+    return reinterpret_cast<jlong>(ctx);
+}
+
+JNIEXPORT jint JNICALL
+Java_com_example_hdify_engine_NativeBridge_interpolateFlow(
+    JNIEnv* env, jobject /* this */, jlong handle,
+    jobject in0Bitmap, jobject in1Bitmap, jfloat timestep, jobject outBitmap) {
+    auto* ctx = reinterpret_cast<HdifyFlowContext*>(handle);
+    if (!ctx) return -1;
+    AndroidBitmapInfo info0{}, info1{}, infoOut{};
+    if (AndroidBitmap_getInfo(env, in0Bitmap, &info0) != ANDROID_BITMAP_RESULT_SUCCESS ||
+        AndroidBitmap_getInfo(env, in1Bitmap, &info1) != ANDROID_BITMAP_RESULT_SUCCESS ||
+        AndroidBitmap_getInfo(env, outBitmap, &infoOut) != ANDROID_BITMAP_RESULT_SUCCESS) {
+        return -2;
+    }
+    if (info0.format != ANDROID_BITMAP_FORMAT_RGBA_8888 ||
+        info1.format != ANDROID_BITMAP_FORMAT_RGBA_8888 ||
+        infoOut.format != ANDROID_BITMAP_FORMAT_RGBA_8888 ||
+        info0.width != info1.width || info0.height != info1.height ||
+        info0.width != infoOut.width || info0.height != infoOut.height) {
+        return -3;
+    }
+    void* p0 = nullptr; void* p1 = nullptr; void* pOut = nullptr;
+    if (AndroidBitmap_lockPixels(env, in0Bitmap, &p0) != ANDROID_BITMAP_RESULT_SUCCESS) return -4;
+    if (AndroidBitmap_lockPixels(env, in1Bitmap, &p1) != ANDROID_BITMAP_RESULT_SUCCESS) {
+        AndroidBitmap_unlockPixels(env, in0Bitmap); return -4;
+    }
+    if (AndroidBitmap_lockPixels(env, outBitmap, &pOut) != ANDROID_BITMAP_RESULT_SUCCESS) {
+        AndroidBitmap_unlockPixels(env, in1Bitmap);
+        AndroidBitmap_unlockPixels(env, in0Bitmap); return -4;
+    }
+    const int w = static_cast<int>(info0.width);
+    const int h = static_cast<int>(info0.height);
+    std::vector<uint8_t> rgb0(static_cast<size_t>(w) * h * 3);
+    std::vector<uint8_t> rgb1(static_cast<size_t>(w) * h * 3);
+    std::vector<uint8_t> rgbOut(static_cast<size_t>(w) * h * 3);
+    auto toRgb = [&](const void* src, uint32_t stride, std::vector<uint8_t>& dst) {
+        const auto* rows = static_cast<const uint8_t*>(src);
+        for (int y = 0; y < h; ++y) {
+            const uint8_t* row = rows + static_cast<size_t>(y) * stride;
+            uint8_t* d = dst.data() + static_cast<size_t>(y) * w * 3;
+            for (int x = 0; x < w; ++x) {
+                d[x * 3 + 0] = row[x * 4 + 0];
+                d[x * 3 + 1] = row[x * 4 + 1];
+                d[x * 3 + 2] = row[x * 4 + 2];
+            }
+        }
+    };
+    toRgb(p0, info0.stride, rgb0);
+    toRgb(p1, info1.stride, rgb1);
+    int rc = hdify_flow_interpolate(ctx, rgb0.data(), rgb1.data(), w, h, w * 3,
+                                    timestep, rgbOut.data(), w * 3);
+    if (rc == 0) {
+        auto* rows = static_cast<uint8_t*>(pOut);
+        for (int y = 0; y < h; ++y) {
+            uint8_t* row = rows + static_cast<size_t>(y) * infoOut.stride;
+            const uint8_t* s = rgbOut.data() + static_cast<size_t>(y) * w * 3;
+            for (int x = 0; x < w; ++x) {
+                row[x * 4 + 0] = s[x * 3 + 0];
+                row[x * 4 + 1] = s[x * 3 + 1];
+                row[x * 4 + 2] = s[x * 3 + 2];
+                row[x * 4 + 3] = 255;
+            }
+        }
+    }
+    AndroidBitmap_unlockPixels(env, outBitmap);
+    AndroidBitmap_unlockPixels(env, in1Bitmap);
+    AndroidBitmap_unlockPixels(env, in0Bitmap);
+    return rc;
+}
+
+JNIEXPORT void JNICALL
+Java_com_example_hdify_engine_NativeBridge_releaseFlowEngine(JNIEnv* /* env */, jobject /* this */, jlong handle) {
+    hdify_flow_destroy(reinterpret_cast<HdifyFlowContext*>(handle));
 }
 
 } // extern "C"

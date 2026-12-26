@@ -10,6 +10,7 @@ import com.example.hdify.data.database.JobDao
 import com.example.hdify.data.database.JobEntity
 import com.example.hdify.domain.model.ContentType
 import com.example.hdify.domain.model.EngineType
+import com.example.hdify.engine.PostProcessParams
 import com.example.hdify.domain.model.Preset
 import com.example.hdify.domain.usecase.ImageUpscaleStatus
 import com.example.hdify.domain.usecase.UpscaleImageUseCase
@@ -82,6 +83,12 @@ class ImageUpscaleViewModel @Inject constructor(
 
     private val _useTta = MutableStateFlow(false)
     val useTta: StateFlow<Boolean> = _useTta.asStateFlow()
+
+    private val _hybridCpuGpu = MutableStateFlow(false)
+    val hybridCpuGpu: StateFlow<Boolean> = _hybridCpuGpu.asStateFlow()
+
+    private val _postProcess = MutableStateFlow(PostProcessParams())
+    val postProcess: StateFlow<PostProcessParams> = _postProcess.asStateFlow()
 
     private val _isCustomSizeEnabled = MutableStateFlow(false)
     val isCustomSizeEnabled: StateFlow<Boolean> = _isCustomSizeEnabled.asStateFlow()
@@ -180,6 +187,8 @@ class ImageUpscaleViewModel @Inject constructor(
         _tileSize.value = data.tileSize
         _useFp16.value = data.useFp16
         _useTta.value = data.useTta
+        _hybridCpuGpu.value = data.hybridCpuGpu
+        _postProcess.value = data.postProcess
     }
 
     private fun syncEngineAndModel() {
@@ -213,6 +222,8 @@ class ImageUpscaleViewModel @Inject constructor(
             denoise = _denoise.value,
             tileSize = _tileSize.value,
             useFp16 = _useFp16.value,
+            hybridCpuGpu = _hybridCpuGpu.value,
+            postProcess = _postProcess.value,
             isCropPreview = isCropPreview,
             customTargetWidth = if (_isCustomSizeEnabled.value) _customWidth.value else 0,
             customTargetHeight = if (_isCustomSizeEnabled.value) _customHeight.value else 0

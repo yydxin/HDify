@@ -500,6 +500,28 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent" />
 
+            <TextView
+                android:id="@+id/tv_npu_probe_title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_medium"
+                android:text="@string/npu_probe_title"
+                android:textAppearance="?attr/textAppearanceTitleSmall"
+                app:layout_constraintTop_toBottomOf="@id/tv_allow_cpu_desc"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent" />
+
+            <TextView
+                android:id="@+id/tv_npu_probe_desc"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:textAppearance="?attr/textAppearanceBodySmall"
+                android:textColor="?android:attr/textColorSecondary"
+                app:layout_constraintTop_toBottomOf="@id/tv_npu_probe_title"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent" />
+
+
             <!-- Section: About & Developer -->
             <TextView
                 android:id="@+id/tv_section_developer"
@@ -509,7 +531,7 @@
                 android:text="@string/section_developer"
                 android:textAppearance="?attr/textAppearanceTitleSmall"
                 android:textColor="?attr/colorPrimary"
-                app:layout_constraintTop_toBottomOf="@id/tv_allow_cpu_desc"
+                app:layout_constraintTop_toBottomOf="@id/tv_npu_probe_desc"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent" />
 

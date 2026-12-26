@@ -77,6 +77,12 @@ class SettingsFragment : Fragment() {
             }
         }
 
+        val npu = com.example.hdify.engine.NpuProbe.probe()
+        binding.tvNpuProbeDesc.text = getString(
+            R.string.npu_probe_desc,
+            npu.socModel,
+            npu.htpGeneration ?: getString(R.string.npu_probe_unsupported)
+        )
         binding.tvAppVersion.text = "HDify v${com.example.hdify.BuildConfig.VERSION_NAME} (Build ${com.example.hdify.BuildConfig.VERSION_CODE}) • ${getString(R.string.btn_check_update)}"
         binding.tvAppVersion.setOnClickListener {
             com.example.hdify.util.GitHubUpdateChecker.checkForUpdate(requireContext(), isManual = true)

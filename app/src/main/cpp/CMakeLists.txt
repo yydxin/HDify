@@ -22,6 +22,7 @@ add_library(hdify_native SHARED
     engines/realesrgan/realesrgan.cpp
     engines/rife/warp.cpp
     engines/rife/rife.cpp
+    engines/flow/hdify_flow.cpp
     jni/jni_bridge.cpp
 )
 

@@ -24,7 +24,9 @@ data class EngineConfig(
     val tileSize: Int = 0,
     val useFp16: Boolean = true,
     val gpuIndex: Int = 0,
-    val allowCpuFallback: Boolean = false
+    val allowCpuFallback: Boolean = false,
+    // Real-ESRGAN only: run some tile bands on a CPU copy of the model in parallel with the GPU. Default off.
+    val hybridCpuGpu: Boolean = false
 )
 
 data class EngineInfo(

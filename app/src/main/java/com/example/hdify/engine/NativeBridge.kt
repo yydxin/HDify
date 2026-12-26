@@ -83,4 +83,15 @@ object NativeBridge {
     ): Boolean
     external fun cancelRifeEngine(handle: Long)
     external fun releaseRifeEngine(handle: Long)
+
+    // HDify Flow CPU optical-flow interpolation (own implementation)
+    external fun createFlowEngine(tier: Int): Long
+    external fun interpolateFlow(
+        handle: Long,
+        in0Bitmap: Bitmap,
+        in1Bitmap: Bitmap,
+        timestep: Float,
+        outBitmap: Bitmap
+    ): Int
+    external fun releaseFlowEngine(handle: Long)
 }

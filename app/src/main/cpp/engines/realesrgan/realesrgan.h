@@ -33,9 +33,26 @@ public:
     int tilesize;       // Tile size (0 = auto-tuned)
     int prepadding;     // Padding for border continuity (default 10)
     bool use_fp16;      // Enable FP16 compute if supported
+    bool hybrid_cpu_gpu; // CPU+GPU hybrid: CPU net takes some tile bands in parallel (default off)
+    int hybrid_cpu_threads; // CPU net threads when hybrid (0 = auto: big cores, capped)
 
 private:
     int init_pipelines();
+    // Load a second, CPU-only copy of the same model for hybrid mode.
+    // Returns 0 on success; on failure hybrid stays disabled and GPU-only continues.
+    int load_cpu_net(AAssetManager* mgr, const std::string& parampath, const std::string& modelpath);
+    int load_cpu_net(const std::string& parampath, const std::string& modelpath);
+    void configure_cpu_net();
+    // Process one tile band (row yi) on the CPU net into dst_band
+    // (band_h*scale rows of w*scale*channels bytes). Mirrors the GPU
+    // preproc/postproc shader semantics. Returns 0, -2 (canceled/abandoned)
+    // or -3 (inference failure; caller redoes the band on GPU).
+    // Never invokes the progress callback (it is bound to the JNI thread);
+    // it only increments tiles_done.
+    int process_cpu_band(const unsigned char* pixeldata, int w, int h, int channels,
+                         int yi, int tile_size, unsigned char* dst_band,
+                         const std::atomic<bool>* abandon,
+                         std::atomic<int>* tiles_done) const;
     bool is_canceled() const;
     void report_progress(int current, int total) const;
 
@@ -49,6 +66,10 @@ private:
 
     bool tta_mode;
     int gpuid;
+    ncnn::Net cpu_net;          // Second model copy, CPU only (hybrid mode)
+    bool cpu_net_loaded;
+    ncnn::Layer* bicubic_cpu;   // Alpha bicubic on CPU (same Interp layer as GPU path)
+    std::vector<unsigned char> cpu_model_bin_buf;
     const std::atomic<bool>* cancel_flag;
     std::function<void(int current, int total)> progress_callback;
     std::vector<unsigned char> model_bin_buf;

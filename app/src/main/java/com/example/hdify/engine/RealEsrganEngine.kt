@@ -37,7 +37,7 @@ class RealEsrganEngine @Inject constructor() : UpscaleEngine {
             modelDir = config.modelDirectory.ifEmpty { "realesrgan-x4plus" },
             scale = config.scale,
             denoise = config.denoise,
-            tileSize = config.tileSize,
+            tileSize = nativeTileSize(config, config.tileSize),
             useFp16 = config.useFp16,
             gpuIndex = config.gpuIndex,
             allowCpuFallback = config.allowCpuFallback
@@ -53,7 +53,7 @@ class RealEsrganEngine @Inject constructor() : UpscaleEngine {
                 modelDir = config.modelDirectory.ifEmpty { "realesrgan-x4plus" },
                 scale = config.scale,
                 denoise = config.denoise,
-                tileSize = 128,
+                tileSize = nativeTileSize(config, 128),
                 useFp16 = config.useFp16,
                 gpuIndex = config.gpuIndex,
                 allowCpuFallback = config.allowCpuFallback
@@ -74,7 +74,7 @@ class RealEsrganEngine @Inject constructor() : UpscaleEngine {
                 modelDir = "realesrgan-x4plus",
                 scale = config.scale,
                 denoise = config.denoise,
-                tileSize = 128,
+                tileSize = nativeTileSize(config, 128),
                 useFp16 = config.useFp16,
                 gpuIndex = config.gpuIndex,
                 allowCpuFallback = config.allowCpuFallback
@@ -157,6 +157,16 @@ class RealEsrganEngine @Inject constructor() : UpscaleEngine {
             engineInfo = null
         }
     }
+
+    /**
+     * Interim hybrid switch transport: NativeBridge.initEngine has no hybrid
+     * parameter yet, so the flag rides on the sign of tileSize (tile sizes are
+     * always >= 0, 0 = auto): native decodes -(tileSize + 1) back to tileSize
+     * plus hybrid=true for engineType == REAL_ESRGAN only. Replace with an
+     * explicit NativeBridge parameter when the settings UI lands.
+     */
+    private fun nativeTileSize(config: EngineConfig, tileSize: Int): Int =
+        if (config.hybridCpuGpu && tileSize >= 0) -(tileSize + 1) else tileSize
 
     companion object {
         private const val TAG = "RealEsrganEngine"
