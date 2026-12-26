@@ -15,6 +15,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.hdify.R
 import com.example.hdify.data.database.JobEntity
@@ -64,7 +65,7 @@ class HistoryFragment : Fragment() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.historyRoot) { _, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             binding.historyRoot.setPadding(systemBars.left, 0, systemBars.right, 0)
-            val bottomNavReserve = (136 * resources.displayMetrics.density).toInt()
+            val bottomNavReserve = resources.getDimensionPixelSize(R.dimen.bottom_nav_reserve)
             binding.rvHistory.setPadding(
                 binding.rvHistory.paddingLeft,
                 binding.rvHistory.paddingTop,
@@ -81,7 +82,12 @@ class HistoryFragment : Fragment() {
             onDeleteClicked = { job -> confirmDeleteJob(job) }
         )
         binding.rvHistory.apply {
-            layoutManager = LinearLayoutManager(requireContext())
+            layoutManager = if (resources.configuration.smallestScreenWidthDp >= 600) {
+                val span = if (resources.configuration.smallestScreenWidthDp >= 840) 3 else 2
+                GridLayoutManager(requireContext(), span)
+            } else {
+                LinearLayoutManager(requireContext())
+            }
             adapter = historyAdapter
         }
     }

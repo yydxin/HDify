@@ -16,4 +16,10 @@
     <dimen name="dock_corner_radius">30dp</dimen>
 
     <dimen name="max_content_width">600dp</dimen>
+
+    <!-- Bottom space reserved for the floating bottom navigation dock.
+         Tablet (values-sw600dp) uses a side rail, so this shrinks there. -->
+    <dimen name="bottom_nav_reserve">136dp</dimen>
+    <dimen name="navigation_rail_width">80dp</dimen>
+    <dimen name="dialog_max_width">560dp</dimen>
 </resources>

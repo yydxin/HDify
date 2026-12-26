@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tablet (sw600dp+) dimensions. Phone values in values/dimens.xml unchanged. -->
+<resources>
+    <dimen name="screen_margin_horizontal">24dp</dimen>
+    <dimen name="screen_margin_vertical">20dp</dimen>
+
+    <dimen name="max_content_width">1200dp</dimen>
+
+    <!-- Side navigation rail replaces the bottom dock: no large bottom reserve. -->
+    <dimen name="bottom_nav_reserve">24dp</dimen>
+    <dimen name="navigation_rail_width">88dp</dimen>
+    <dimen name="dialog_max_width">560dp</dimen>
+</resources>

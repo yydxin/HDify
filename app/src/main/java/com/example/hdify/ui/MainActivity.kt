@@ -61,12 +61,14 @@ class MainActivity : AppCompatActivity() {
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             binding.navHostFragment.setPadding(0, systemBars.top, 0, 0)
             
-            // Adjust floating dock bottom margin based on system gesture/nav bar insets
-            val lp = binding.bottomNavigation.layoutParams as? androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams
-            if (lp != null) {
+            // Adjust floating dock bottom margin based on system gesture/nav bar insets.
+            // Tablet layout (sw600dp) has a side rail instead, so this is null there.
+            val bottomNav = binding.bottomNavigation
+            val lp = bottomNav?.layoutParams as? androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams
+            if (bottomNav != null && lp != null) {
                 val floatingBaseMargin = (16 * resources.displayMetrics.density).toInt()
                 lp.bottomMargin = systemBars.bottom + floatingBaseMargin
-                binding.bottomNavigation.layoutParams = lp
+                bottomNav.layoutParams = lp
             }
             insets
         }
@@ -74,19 +76,27 @@ class MainActivity : AppCompatActivity() {
         val navHostFragment = supportFragmentManager
             .findFragmentById(R.id.nav_host_fragment) as NavHostFragment
         navController = navHostFragment.navController
-        binding.bottomNavigation.setupWithNavController(navController)
+        // Phone: floating bottom dock. Tablet (sw600dp): side navigation rail.
+        // Exactly one of the two views exists per layout variant; both share the
+        // same menu, so navigation targets and selected state stay identical.
+        binding.bottomNavigation?.setupWithNavController(navController)
+        binding.navigationRail?.setupWithNavController(navController)
+        val navBar: View? = binding.bottomNavigation ?: binding.navigationRail
+        val isRail = binding.navigationRail != null
 
-        // Show bottom navigation bar ONLY on top-level tabs with fluid slide/fade animation
+        // Show navigation bar ONLY on top-level tabs with fluid slide/fade animation
         navController.addOnDestinationChangedListener { _, destination, _ ->
+            val bar = navBar ?: return@addOnDestinationChangedListener
             when (destination.id) {
                 R.id.nav_home, R.id.nav_queue, R.id.nav_history, R.id.nav_settings -> {
-                    if (binding.bottomNavigation.visibility != View.VISIBLE) {
-                        binding.bottomNavigation.visibility = View.VISIBLE
-                        binding.bottomNavigation.animate().cancel()
-                        binding.bottomNavigation.alpha = 0f
-                        binding.bottomNavigation.translationY = 40f
-                        binding.bottomNavigation.animate()
+                    if (bar.visibility != View.VISIBLE) {
+                        bar.visibility = View.VISIBLE
+                        bar.animate().cancel()
+                        bar.alpha = 0f
+                        if (isRail) bar.translationX = -40f else bar.translationY = 40f
+                        bar.animate()
                             .alpha(1f)
+                            .translationX(0f)
                             .translationY(0f)
                             .setDuration(280)
                             .setInterpolator(com.example.hdify.util.FluidDecelerateInterpolator)
@@ -95,16 +105,17 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
                 else -> {
-                    if (binding.bottomNavigation.visibility == View.VISIBLE) {
-                        binding.bottomNavigation.animate().cancel()
-                        binding.bottomNavigation.animate()
+                    if (bar.visibility == View.VISIBLE) {
+                        bar.animate().cancel()
+                        bar.animate()
                             .alpha(0f)
-                            .translationY(40f)
+                            .translationX(if (isRail) -40f else 0f)
+                            .translationY(if (isRail) 0f else 40f)
                             .setDuration(180)
                             .setInterpolator(com.example.hdify.util.FluidDecelerateInterpolator)
                             .withLayer()
                             .withEndAction {
-                                binding.bottomNavigation.visibility = View.GONE
+                                bar.visibility = View.GONE
                             }
                             .start()
                     }

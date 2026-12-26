@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tablet navigation rail styled to match the phone floating dock. -->
+<resources>
+    <style name="Widget.HDify.NavigationRail" parent="Widget.Material3.NavigationRailView">
+        <item name="itemIconTint">@color/nav_item_tint</item>
+        <item name="itemTextColor">@color/nav_item_text_tint</item>
+        <item name="itemActiveIndicatorStyle">@style/Widget.HDify.PillIndicator</item>
+        <item name="itemTextAppearanceActive">@style/TextAppearance.HDify.BottomNav.Active</item>
+        <item name="itemTextAppearanceInactive">@style/TextAppearance.HDify.BottomNav.Inactive</item>
+        <item name="android:background">@drawable/bg_liquid_dock</item>
+        <item name="elevation">12dp</item>
+    </style>
+</resources>

@@ -110,7 +110,7 @@ class HomeFragment : Fragment() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.homeRoot) { _, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             binding.homeRoot.setPadding(systemBars.left, 0, systemBars.right, 0)
-            val bottomNavReserve = (136 * resources.displayMetrics.density).toInt()
+            val bottomNavReserve = resources.getDimensionPixelSize(R.dimen.bottom_nav_reserve)
             binding.homeScroll.setPadding(
                 binding.homeScroll.paddingLeft,
                 binding.homeScroll.paddingTop,

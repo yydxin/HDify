@@ -12,6 +12,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.SimpleItemAnimator
 import com.example.hdify.R
@@ -61,7 +62,7 @@ class QueueFragment : Fragment() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.queueRoot) { _, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             binding.queueRoot.setPadding(systemBars.left, 0, systemBars.right, 0)
-            val bottomNavReserve = (136 * resources.displayMetrics.density).toInt()
+            val bottomNavReserve = resources.getDimensionPixelSize(R.dimen.bottom_nav_reserve)
             binding.rvQueue.setPadding(
                 binding.rvQueue.paddingLeft,
                 binding.rvQueue.paddingTop,
@@ -78,7 +79,12 @@ class QueueFragment : Fragment() {
             onCancelClicked = { job -> confirmCancelJob(job) }
         )
         binding.rvQueue.apply {
-            layoutManager = LinearLayoutManager(requireContext())
+            layoutManager = if (resources.configuration.smallestScreenWidthDp >= 600) {
+                val span = if (resources.configuration.smallestScreenWidthDp >= 840) 3 else 2
+                GridLayoutManager(requireContext(), span)
+            } else {
+                LinearLayoutManager(requireContext())
+            }
             adapter = queueAdapter
             (itemAnimator as? SimpleItemAnimator)?.supportsChangeAnimations = false
         }

@@ -171,7 +171,7 @@ class SettingsFragment : Fragment() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.settingsRoot) { _, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             binding.settingsRoot.setPadding(systemBars.left, 0, systemBars.right, 0)
-            val bottomNavReserve = (136 * resources.displayMetrics.density).toInt()
+            val bottomNavReserve = resources.getDimensionPixelSize(R.dimen.bottom_nav_reserve)
             val totalBottomPadding = systemBars.bottom + bottomNavReserve
             binding.settingsScroll.setPadding(
                 binding.settingsScroll.paddingLeft,
