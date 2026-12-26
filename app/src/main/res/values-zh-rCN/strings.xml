@@ -527,9 +527,23 @@
     <string name="postprocess_saturation">饱和度</string>
     <string name="postprocess_contrast">对比度</string>
     <string name="hybrid_cpu_gpu_title">CPU+GPU 混合</string>
-    <string name="hybrid_cpu_gpu_desc">CPU 与 GPU 并行处理分块（实验性）</string>
+    <string name="hybrid_cpu_gpu_desc">仅 Real-ESRGAN：CPU 与 GPU 并行处理分块（实验性，不一定更快）</string>
     <string name="npu_probe_title">NPU 可用性</string>
     <string name="npu_probe_desc">%1$s · %2$s · 当前后端：Vulkan</string>
     <string name="npu_probe_unsupported">未检测到/不支持</string>
     <string name="video_model_label">视频超分模型</string>
+    <string name="flow_tier_label">ALH Frame 档位</string>
+    <string name="flow_tier_lite">Lite（快速）</string>
+    <string name="flow_tier_standard">Standard（标准）</string>
+    <string name="flow_tier_pro">Pro（高质量）</string>
+    <string name="flow_tier_desc">Lite 最快，Pro 最准但最慢（CPU 计算）</string>
+    <string name="postprocess_enable_title">启用后处理</string>
+    <string name="postprocess_enable_desc">关闭时完全跳过后处理；拖动任一滑杆会自动打开。</string>
+    <string name="black_bars_title">黑边保持纯黑</string>
+    <string name="black_bars_desc">检测到的黑边在超分后涂为纯黑，避免光晕；黑边内的字幕会被遮住。默认关闭。</string>
+    <string name="model_animevideov3_short">animevideov3</string>
+    <string name="model_general_x4v3_short">general-x4v3</string>
+    <string name="model_general_wdn_short">general-wdn</string>
+    <string name="model_lsdir_short">LSDIR</string>
+    <string name="model_nomosuni_short">NomosUni 2x</string>
 </resources>

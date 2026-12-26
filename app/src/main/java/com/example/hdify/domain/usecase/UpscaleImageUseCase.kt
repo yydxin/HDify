@@ -48,6 +48,7 @@ data class UpscaleRequest(
     val customTargetHeight: Int = 0,
     val existingJobId: Long = 0L,
     val hybridCpuGpu: Boolean = false,
+    val postProcessEnabled: Boolean = false,
     val postProcess: PostProcessParams = PostProcessParams()
 )
 
@@ -233,7 +234,7 @@ class UpscaleImageUseCase @Inject constructor(
                     }
 
                     // 6b. Optional post-processing (neutral params = no-op)
-                    val processedBitmap = if (request.postProcess.isNeutral) {
+                    val processedBitmap = if (!request.postProcessEnabled || request.postProcess.isNeutral) {
                         finalBitmap
                     } else {
                         HdLogger.i(TAG, "[job=$jobId stage=POST] sharpen=${request.postProcess.sharpen} denoise=${request.postProcess.denoise} sat=${request.postProcess.saturation} contrast=${request.postProcess.contrast}")

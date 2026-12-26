@@ -7,6 +7,8 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.hdify.data.database.JobDao
+import com.example.hdify.data.preferences.UserPreferencesRepository
+import kotlinx.coroutines.flow.first
 import com.example.hdify.data.database.JobEntity
 import com.example.hdify.domain.model.ContentType
 import com.example.hdify.domain.model.EngineType
@@ -48,7 +50,8 @@ class ImageUpscaleViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val upscaleUseCase: UpscaleImageUseCase,
     private val engineFactory: UpscaleEngineFactory,
-    private val jobDao: JobDao
+    private val jobDao: JobDao,
+    private val prefsRepo: UserPreferencesRepository
 ) : ViewModel() {
 
     private val _selectedUris = MutableStateFlow<List<Uri>>(emptyList())
@@ -89,6 +92,24 @@ class ImageUpscaleViewModel @Inject constructor(
 
     private val _postProcess = MutableStateFlow(PostProcessParams())
     val postProcess: StateFlow<PostProcessParams> = _postProcess.asStateFlow()
+
+    private val _postProcessEnabled = MutableStateFlow(false)
+    val postProcessEnabled: StateFlow<Boolean> = _postProcessEnabled.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            try {
+                _hybridCpuGpu.value = prefsRepo.hybridFlow.first()
+                _postProcessEnabled.value = prefsRepo.postProcessEnabledFlow.first()
+                _postProcess.value = PostProcessParams(
+                    sharpen = prefsRepo.postProcessSharpenFlow.first(),
+                    denoise = prefsRepo.postProcessDenoiseFlow.first(),
+                    saturation = prefsRepo.postProcessSaturationFlow.first(),
+                    contrast = prefsRepo.postProcessContrastFlow.first()
+                )
+            } catch (_: Exception) {}
+        }
+    }
 
     private val _isCustomSizeEnabled = MutableStateFlow(false)
     val isCustomSizeEnabled: StateFlow<Boolean> = _isCustomSizeEnabled.asStateFlow()
@@ -188,7 +209,18 @@ class ImageUpscaleViewModel @Inject constructor(
         _useFp16.value = data.useFp16
         _useTta.value = data.useTta
         _hybridCpuGpu.value = data.hybridCpuGpu
+        _postProcessEnabled.value = data.postProcessEnabled
         _postProcess.value = data.postProcess
+        viewModelScope.launch {
+            prefsRepo.setHybrid(data.hybridCpuGpu)
+            prefsRepo.setPostProcess(
+                enabled = data.postProcessEnabled,
+                sharpen = data.postProcess.sharpen,
+                denoise = data.postProcess.denoise,
+                saturation = data.postProcess.saturation,
+                contrast = data.postProcess.contrast
+            )
+        }
     }
 
     private fun syncEngineAndModel() {
@@ -223,6 +255,7 @@ class ImageUpscaleViewModel @Inject constructor(
             tileSize = _tileSize.value,
             useFp16 = _useFp16.value,
             hybridCpuGpu = _hybridCpuGpu.value,
+            postProcessEnabled = _postProcessEnabled.value,
             postProcess = _postProcess.value,
             isCropPreview = isCropPreview,
             customTargetWidth = if (_isCustomSizeEnabled.value) _customWidth.value else 0,

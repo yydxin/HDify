@@ -590,9 +590,23 @@
     <string name="postprocess_saturation">Saturasi</string>
     <string name="postprocess_contrast">Kontras</string>
     <string name="hybrid_cpu_gpu_title">Hibrida CPU+GPU</string>
-    <string name="hybrid_cpu_gpu_desc">CPU dan GPU memproses ubin secara paralel (eksperimental)</string>
+    <string name="hybrid_cpu_gpu_desc">Hanya Real-ESRGAN: CPU dan GPU memproses ubin secara paralel (eksperimental, belum tentu lebih cepat)</string>
     <string name="npu_probe_title">Ketersediaan NPU</string>
     <string name="npu_probe_desc">%1$s · %2$s · Backend aktif: Vulkan</string>
     <string name="npu_probe_unsupported">Tidak terdeteksi / tidak didukung</string>
     <string name="video_model_label">Model Upscale Video</string>
+    <string name="flow_tier_label">Tingkat ALH Frame</string>
+    <string name="flow_tier_lite">Lite (Cepat)</string>
+    <string name="flow_tier_standard">Standard</string>
+    <string name="flow_tier_pro">Pro (Kualitas)</string>
+    <string name="flow_tier_desc">Lite tercepat, Pro paling akurat tetapi paling lambat (CPU)</string>
+    <string name="postprocess_enable_title">Aktifkan Pasca-Proses</string>
+    <string name="postprocess_enable_desc">Mati = pasca-proses dilewati sepenuhnya. Menggeser slider mana pun akan mengaktifkannya otomatis.</string>
+    <string name="black_bars_title">Bar Hitam Tetap Hitam Pekat</string>
+    <string name="black_bars_desc">Bar hitam terdeteksi dicat hitam pekat setelah upscale agar tidak ada halo. Subtitle di dalam bar akan tertutup. Default mati.</string>
+    <string name="model_animevideov3_short">animevideov3</string>
+    <string name="model_general_x4v3_short">general-x4v3</string>
+    <string name="model_general_wdn_short">general-wdn</string>
+    <string name="model_lsdir_short">LSDIR</string>
+    <string name="model_nomosuni_short">NomosUni 2x</string>
 </resources>

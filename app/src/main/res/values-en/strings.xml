@@ -590,9 +590,23 @@
     <string name="postprocess_saturation">Saturation</string>
     <string name="postprocess_contrast">Contrast</string>
     <string name="hybrid_cpu_gpu_title">CPU+GPU Hybrid</string>
-    <string name="hybrid_cpu_gpu_desc">CPU and GPU process tiles in parallel (experimental)</string>
+    <string name="hybrid_cpu_gpu_desc">Real-ESRGAN only: CPU and GPU process tiles in parallel (experimental, may not be faster)</string>
     <string name="npu_probe_title">NPU Availability</string>
     <string name="npu_probe_desc">%1$s · %2$s · Active backend: Vulkan</string>
     <string name="npu_probe_unsupported">Not detected / unsupported</string>
     <string name="video_model_label">Video Upscale Model</string>
+    <string name="flow_tier_label">ALH Frame Tier</string>
+    <string name="flow_tier_lite">Lite (Fast)</string>
+    <string name="flow_tier_standard">Standard</string>
+    <string name="flow_tier_pro">Pro (Quality)</string>
+    <string name="flow_tier_desc">Lite is fastest, Pro is most accurate but slowest (CPU)</string>
+    <string name="postprocess_enable_title">Enable Post-Processing</string>
+    <string name="postprocess_enable_desc">Off = post-processing is skipped entirely. Moving any slider turns it on automatically.</string>
+    <string name="black_bars_title">Keep Black Bars Pure Black</string>
+    <string name="black_bars_desc">Detected black bars are painted pure black after upscaling to avoid halos. Subtitles inside the bars will be covered. Off by default.</string>
+    <string name="model_animevideov3_short">animevideov3</string>
+    <string name="model_general_x4v3_short">general-x4v3</string>
+    <string name="model_general_wdn_short">general-wdn</string>
+    <string name="model_lsdir_short">LSDIR</string>
+    <string name="model_nomosuni_short">NomosUni 2x</string>
 </resources>

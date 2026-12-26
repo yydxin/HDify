@@ -47,7 +47,9 @@ data class VideoUpscaleRequest(
     // "rife" (model dir selects 4.6 / 4.13-lite) or "flow" (CPU optical flow)
     val interpEngine: String = "rife",
     val dedupEnabled: Boolean = true,
-    val sceneCutEnabled: Boolean = true
+    val sceneCutEnabled: Boolean = true,
+    val flowTier: Int = 1,
+    val blackBarsEnabled: Boolean = false
 )
 
 sealed class VideoUpscaleStatus {
@@ -181,7 +183,7 @@ class UpscaleVideoUseCase @Inject constructor(
             // 4. Init Interpolation Engine if interpolationFactor > 1
             if (request.interpolationFactor > 1) {
                 if (request.interpEngine == "flow") {
-                    val flow = com.example.hdify.engine.FlowInterpolationEngine(tier = 1)
+                    val flow = com.example.hdify.engine.FlowInterpolationEngine(tier = request.flowTier.coerceIn(0, 2))
                     flow.init(
                         assetManager = context.assets,
                         modelDir = "",
@@ -222,7 +224,8 @@ class UpscaleVideoUseCase @Inject constructor(
                 maxFps = request.maxFps,
                 isPreview3s = request.isPreview3s,
                 dedupEnabled = request.dedupEnabled,
-                sceneCutEnabled = request.sceneCutEnabled
+                sceneCutEnabled = request.sceneCutEnabled,
+                blackBarsEnabled = request.blackBarsEnabled
             )
             activeProcessor = processor
 

@@ -145,25 +145,36 @@ class VideoUpscaleFragment : Fragment() {
             viewModel.setUhdMode(isChecked)
         }
 
-        binding.toggleVideoModel.check(R.id.btn_vmodel_anime)
         binding.toggleVideoModel.addOnButtonCheckedListener { _, checkedId, isChecked ->
             if (isChecked) {
                 when (checkedId) {
                     R.id.btn_vmodel_anime -> viewModel.setVideoModel("realesr-animevideov3")
                     R.id.btn_vmodel_general -> viewModel.setVideoModel("realesr-general-x4v3")
+                    R.id.btn_vmodel_general_wdn -> viewModel.setVideoModel("realesr-general-wdn-x4v3")
                     R.id.btn_vmodel_lsdir -> viewModel.setVideoModel("lsdir-compact-x4")
                     R.id.btn_vmodel_nomosuni -> viewModel.setVideoModel("nomosuni-compact-x2")
                 }
             }
         }
 
-        binding.toggleInterpEngine.check(R.id.btn_engine_rife46)
         binding.toggleInterpEngine.addOnButtonCheckedListener { _, checkedId, isChecked ->
             if (isChecked) {
                 when (checkedId) {
                     R.id.btn_engine_rife46 -> viewModel.setInterpEngine("rife46")
                     R.id.btn_engine_rife413lite -> viewModel.setInterpEngine("rife413lite")
                     R.id.btn_engine_alhframe -> viewModel.setInterpEngine("flow")
+                }
+                binding.layoutFlowTier.visibility =
+                    if (checkedId == R.id.btn_engine_alhframe) View.VISIBLE else View.GONE
+            }
+        }
+
+        binding.toggleFlowTier.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (isChecked) {
+                when (checkedId) {
+                    R.id.btn_flow_tier_lite -> viewModel.setFlowTier(0)
+                    R.id.btn_flow_tier_standard -> viewModel.setFlowTier(1)
+                    R.id.btn_flow_tier_pro -> viewModel.setFlowTier(2)
                 }
             }
         }
@@ -174,6 +185,10 @@ class VideoUpscaleFragment : Fragment() {
 
         binding.switchInterpScene.setOnCheckedChangeListener { _, isChecked ->
             viewModel.setSceneCutEnabled(isChecked)
+        }
+
+        binding.switchBlackBars.setOnCheckedChangeListener { _, isChecked ->
+            viewModel.setBlackBarsEnabled(isChecked)
         }
 
         binding.toggleCodec.addOnButtonCheckedListener { _, checkedId, isChecked ->
@@ -320,6 +335,49 @@ class VideoUpscaleFragment : Fragment() {
                     }
                 }
 
+                launch {
+                    viewModel.videoModel.collect { model ->
+                        val id = when (model) {
+                            "realesr-general-x4v3" -> R.id.btn_vmodel_general
+                            "realesr-general-wdn-x4v3" -> R.id.btn_vmodel_general_wdn
+                            "lsdir-compact-x4" -> R.id.btn_vmodel_lsdir
+                            "nomosuni-compact-x2" -> R.id.btn_vmodel_nomosuni
+                            else -> R.id.btn_vmodel_anime
+                        }
+                        if (binding.toggleVideoModel.checkedButtonId != id) binding.toggleVideoModel.check(id)
+                    }
+                }
+                launch {
+                    viewModel.interpEngine.collect { engine ->
+                        val id = when (engine) {
+                            "rife413lite" -> R.id.btn_engine_rife413lite
+                            "flow" -> R.id.btn_engine_alhframe
+                            else -> R.id.btn_engine_rife46
+                        }
+                        if (binding.toggleInterpEngine.checkedButtonId != id) binding.toggleInterpEngine.check(id)
+                        binding.layoutFlowTier.visibility =
+                            if (engine == "flow") View.VISIBLE else View.GONE
+                    }
+                }
+                launch {
+                    viewModel.flowTier.collect { tier ->
+                        val id = when (tier) {
+                            0 -> R.id.btn_flow_tier_lite
+                            2 -> R.id.btn_flow_tier_pro
+                            else -> R.id.btn_flow_tier_standard
+                        }
+                        if (binding.toggleFlowTier.checkedButtonId != id) binding.toggleFlowTier.check(id)
+                    }
+                }
+                launch {
+                    viewModel.dedupEnabled.collect { binding.switchInterpDedup.isChecked = it }
+                }
+                launch {
+                    viewModel.sceneCutEnabled.collect { binding.switchInterpScene.isChecked = it }
+                }
+                launch {
+                    viewModel.blackBarsEnabled.collect { binding.switchBlackBars.isChecked = it }
+                }
                 launch {
                     viewModel.uiState.collect { state ->
                         handleUiState(state)

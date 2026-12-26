@@ -6,6 +6,8 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.hdify.R
+import com.example.hdify.data.preferences.UserPreferencesRepository
+import kotlinx.coroutines.flow.first
 import com.example.hdify.domain.model.EngineType
 import com.example.hdify.domain.usecase.UpscaleVideoUseCase
 import com.example.hdify.domain.usecase.VideoUpscaleRequest
@@ -51,7 +53,8 @@ sealed class VideoUpscaleUiState {
 @HiltViewModel
 class VideoUpscaleViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val upscaleVideoUseCase: UpscaleVideoUseCase
+    private val upscaleVideoUseCase: UpscaleVideoUseCase,
+    private val prefsRepo: UserPreferencesRepository
 ) : ViewModel() {
 
     private val _selectedUri = MutableStateFlow<Uri?>(null)
@@ -90,6 +93,26 @@ class VideoUpscaleViewModel @Inject constructor(
 
     private val _sceneCutEnabled = MutableStateFlow(true)
     val sceneCutEnabled: StateFlow<Boolean> = _sceneCutEnabled.asStateFlow()
+
+    // ALH Frame tier: 0 = Lite, 1 = Standard, 2 = Pro
+    private val _flowTier = MutableStateFlow(1)
+    val flowTier: StateFlow<Int> = _flowTier.asStateFlow()
+
+    private val _blackBarsEnabled = MutableStateFlow(false)
+    val blackBarsEnabled: StateFlow<Boolean> = _blackBarsEnabled.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            try {
+                _videoModel.value = prefsRepo.videoModelFlow.first()
+                _interpEngine.value = prefsRepo.interpEngineFlow.first()
+                _flowTier.value = prefsRepo.flowTierFlow.first()
+                _dedupEnabled.value = prefsRepo.dedupFlow.first()
+                _sceneCutEnabled.value = prefsRepo.sceneCutFlow.first()
+                _blackBarsEnabled.value = prefsRepo.blackBarsFlow.first()
+            } catch (_: Exception) {}
+        }
+    }
 
     private val _fpsWarning = MutableStateFlow<String?>(null)
     val fpsWarning: StateFlow<String?> = _fpsWarning.asStateFlow()
@@ -146,19 +169,40 @@ class VideoUpscaleViewModel @Inject constructor(
     }
 
     fun setVideoModel(model: String) {
+        if (_videoModel.value == model) return
         _videoModel.value = model
+        viewModelScope.launch { prefsRepo.setVideoModel(model) }
     }
 
     fun setInterpEngine(engine: String) {
+        if (_interpEngine.value == engine) return
         _interpEngine.value = engine
+        viewModelScope.launch { prefsRepo.setInterpEngine(engine) }
+    }
+
+    fun setFlowTier(tier: Int) {
+        val t = tier.coerceIn(0, 2)
+        if (_flowTier.value == t) return
+        _flowTier.value = t
+        viewModelScope.launch { prefsRepo.setFlowTier(t) }
+    }
+
+    fun setBlackBarsEnabled(enabled: Boolean) {
+        if (_blackBarsEnabled.value == enabled) return
+        _blackBarsEnabled.value = enabled
+        viewModelScope.launch { prefsRepo.setBlackBars(enabled) }
     }
 
     fun setDedupEnabled(enabled: Boolean) {
+        if (_dedupEnabled.value == enabled) return
         _dedupEnabled.value = enabled
+        viewModelScope.launch { prefsRepo.setDedup(enabled) }
     }
 
     fun setSceneCutEnabled(enabled: Boolean) {
+        if (_sceneCutEnabled.value == enabled) return
         _sceneCutEnabled.value = enabled
+        viewModelScope.launch { prefsRepo.setSceneCut(enabled) }
     }
 
     private fun validateSettings() {
@@ -231,7 +275,9 @@ class VideoUpscaleViewModel @Inject constructor(
             uhdMode = _uhdMode.value,
             interpEngine = if (_interpEngine.value == "flow") "flow" else "rife",
             dedupEnabled = _dedupEnabled.value,
-            sceneCutEnabled = _sceneCutEnabled.value
+            sceneCutEnabled = _sceneCutEnabled.value,
+            flowTier = _flowTier.value,
+            blackBarsEnabled = _blackBarsEnabled.value
         )
 
         val scaleVal = _scale.value

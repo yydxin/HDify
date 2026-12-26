@@ -3,6 +3,7 @@ package com.example.hdify.video
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
 import android.media.MediaCodec
 import android.media.MediaCodecInfo
@@ -32,7 +33,8 @@ class VideoPipelineProcessor(
     private val maxFps: Int = 120,
     private val isPreview3s: Boolean = false,
     private val dedupEnabled: Boolean = true,
-    private val sceneCutEnabled: Boolean = true
+    private val sceneCutEnabled: Boolean = true,
+    private val blackBarsEnabled: Boolean = false
 ) {
     private val isCancelled = AtomicBoolean(false)
     private val isPaused = AtomicBoolean(false)
@@ -228,6 +230,22 @@ class VideoPipelineProcessor(
             var dedupSkipped = 0
             var sceneCutSkipped = 0
             var blackBarsLogged = false
+            var detectedBars: BlackBars? = null
+            val blackPaint = Paint().apply { color = Color.BLACK; style = Paint.Style.FILL }
+            // Paints the detected letterbox/pillarbox bars pure black on the
+            // output frame (scaled coordinates), removing upscale halo in
+            // the bars. Only when the user enabled the option: subtitles
+            // inside the bars would be covered, so this is off by default.
+            fun applyBlackBars() {
+                if (!blackBarsEnabled) return
+                val bars = detectedBars ?: return
+                if (!bars.hasBars) return
+                val c = Canvas(outBitmap)
+                if (bars.top > 0) c.drawRect(0f, 0f, targetWidth.toFloat(), (bars.top * scale).toFloat(), blackPaint)
+                if (bars.bottom > 0) c.drawRect(0f, (targetHeight - bars.bottom * scale).toFloat(), targetWidth.toFloat(), targetHeight.toFloat(), blackPaint)
+                if (bars.left > 0) c.drawRect(0f, 0f, (bars.left * scale).toFloat(), targetHeight.toFloat(), blackPaint)
+                if (bars.right > 0) c.drawRect((targetWidth - bars.right * scale).toFloat(), 0f, targetWidth.toFloat(), targetHeight.toFloat(), blackPaint)
+            }
 
             var isFirstFrame = true
             var lastPtsUs = 0L
@@ -297,6 +315,13 @@ class VideoPipelineProcessor(
                                 if (isFirstFrame || actualFactor <= 1 || interpolationEngine == null) {
                                     if (isCancelled.get()) break
                                     // Process first or non-interpolated frame
+                                    if (blackBarsEnabled && !blackBarsLogged) {
+                                        blackBarsLogged = true
+                                        detectedBars = FrameAnalysis.detectBlackBars(inBitmap)
+                                        if (detectedBars?.hasBars == true) {
+                                            HdLogger.i(TAG, "Black bars detected top=${detectedBars?.top} bottom=${detectedBars?.bottom} left=${detectedBars?.left} right=${detectedBars?.right}; painting pure black")
+                                        }
+                                    }
                                     if (upscaleEngine != null && scale > 1) {
                                         val res = upscaleEngine.upscale(inBitmap, outBitmap, null)
                                         if (res is com.example.hdify.engine.UpscaleResult.Canceled) {
@@ -311,6 +336,7 @@ class VideoPipelineProcessor(
                                     }
 
                                     if (isCancelled.get()) break
+                                    applyBlackBars()
                                     val emitPtsUs = if (lastEmittedPtsUs < 0) currentPtsUs else maxOf(currentPtsUs, lastEmittedPtsUs + 1000L)
                                     encoderSurface.drawBitmap(outBitmap, emitPtsUs * 1000L)
                                     lastEmittedPtsUs = emitPtsUs
@@ -320,13 +346,6 @@ class VideoPipelineProcessor(
 
                                     canvasPrev?.drawBitmap(inBitmap, 0f, 0f, copyPaint)
                                     canvasCachedOut.drawBitmap(outBitmap, 0f, 0f, copyPaint)
-                                    if (!blackBarsLogged) {
-                                        blackBarsLogged = true
-                                        val bars = FrameAnalysis.detectBlackBars(inBitmap)
-                                        if (bars.hasBars) {
-                                            HdLogger.i(TAG, "Black bars detected top=${bars.top} bottom=${bars.bottom} left=${bars.left} right=${bars.right}")
-                                        }
-                                    }
 
                                     val elapsedSec = ((System.currentTimeMillis() - startTime) / 1000.0).coerceAtLeast(0.001)
                                     val currentFps = processedFrames / elapsedSec
@@ -399,6 +418,7 @@ class VideoPipelineProcessor(
                                             }
 
                                             if (isCancelled.get()) break
+                                            if (!isDuplicate) applyBlackBars()
                                             encoderSurface.drawBitmap(outBitmap, interpPtsUs * 1000L)
                                             lastEmittedPtsUs = interpPtsUs
                                             processedFrames++
@@ -431,6 +451,7 @@ class VideoPipelineProcessor(
                                     }
 
                                     if (isCancelled.get()) break
+                                    if (!isDuplicate) applyBlackBars()
                                     val emitPtsUs = maxOf(currentPtsUs, lastEmittedPtsUs + 1000L)
                                     encoderSurface.drawBitmap(outBitmap, emitPtsUs * 1000L)
                                     lastEmittedPtsUs = emitPtsUs

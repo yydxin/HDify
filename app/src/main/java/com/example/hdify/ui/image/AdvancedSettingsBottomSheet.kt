@@ -20,6 +20,7 @@ data class AdvancedSettingsData(
     val useFp16: Boolean,
     val useTta: Boolean,
     val hybridCpuGpu: Boolean = false,
+    val postProcessEnabled: Boolean = false,
     val postProcess: PostProcessParams = PostProcessParams()
 )
 
@@ -92,10 +93,24 @@ class AdvancedSettingsBottomSheet : BottomSheetDialogFragment() {
         binding.switchFp16.isChecked = currentData.useFp16
         binding.switchTta.isChecked = currentData.useTta
         binding.switchHybrid.isChecked = currentData.hybridCpuGpu
+        binding.switchPostprocess.isChecked = currentData.postProcessEnabled
         binding.sliderPpSharpen.value = currentData.postProcess.sharpen * 100f
         binding.sliderPpDenoise.value = currentData.postProcess.denoise * 100f
         binding.sliderPpSaturation.value = currentData.postProcess.saturation * 100f
         binding.sliderPpContrast.value = currentData.postProcess.contrast * 100f
+        updatePpLabels()
+        // Moving any slider away from neutral turns the master switch on,
+        // so adjusted values are never silently ignored.
+        val ppListener = com.google.android.material.slider.Slider.OnChangeListener { _, _, fromUser ->
+            updatePpLabels()
+            if (fromUser && !binding.switchPostprocess.isChecked && !currentPpParams().isNeutral) {
+                binding.switchPostprocess.isChecked = true
+            }
+        }
+        binding.sliderPpSharpen.addOnChangeListener(ppListener)
+        binding.sliderPpDenoise.addOnChangeListener(ppListener)
+        binding.sliderPpSaturation.addOnChangeListener(ppListener)
+        binding.sliderPpContrast.addOnChangeListener(ppListener)
 
         // 4. Save button
         binding.btnApplyAdvanced.setOnSingleClickListener {
@@ -116,16 +131,26 @@ class AdvancedSettingsBottomSheet : BottomSheetDialogFragment() {
                 useFp16 = binding.switchFp16.isChecked,
                 useTta = binding.switchTta.isChecked,
                 hybridCpuGpu = binding.switchHybrid.isChecked,
-                postProcess = PostProcessParams(
-                    sharpen = binding.sliderPpSharpen.value / 100f,
-                    denoise = binding.sliderPpDenoise.value / 100f,
-                    saturation = binding.sliderPpSaturation.value / 100f,
-                    contrast = binding.sliderPpContrast.value / 100f
-                )
+                postProcessEnabled = binding.switchPostprocess.isChecked,
+                postProcess = currentPpParams()
             )
             onApplyListener?.invoke(updated)
             dismiss()
         }
+    }
+
+    private fun currentPpParams(): PostProcessParams = PostProcessParams(
+        sharpen = binding.sliderPpSharpen.value / 100f,
+        denoise = binding.sliderPpDenoise.value / 100f,
+        saturation = binding.sliderPpSaturation.value / 100f,
+        contrast = binding.sliderPpContrast.value / 100f
+    )
+
+    private fun updatePpLabels() {
+        binding.tvPpSharpen.text = getString(R.string.postprocess_sharpen) + "  " + binding.sliderPpSharpen.value.toInt()
+        binding.tvPpDenoise.text = getString(R.string.postprocess_denoise) + "  " + binding.sliderPpDenoise.value.toInt()
+        binding.tvPpSaturation.text = getString(R.string.postprocess_saturation) + "  " + binding.sliderPpSaturation.value.toInt() + "%"
+        binding.tvPpContrast.text = getString(R.string.postprocess_contrast) + "  " + binding.sliderPpContrast.value.toInt() + "%"
     }
 
     private fun updateTileLabel(tileSize: Int) {
