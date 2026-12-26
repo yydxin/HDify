@@ -6,6 +6,7 @@ on:
       - feat/zh-cn-localization
     paths:
       - '.github/workflows/build-debug-apk.yml'
+      - 'app/**'
   workflow_dispatch:
 
 jobs:
